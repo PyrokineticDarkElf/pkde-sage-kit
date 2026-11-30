@@ -41,6 +41,10 @@
     "outsideArrows": {
       "type": "boolean",
       "default": false
+    },
+    "fullscreen": {
+      "type": "boolean",
+      "default": false
     }
   },
   "supports": {

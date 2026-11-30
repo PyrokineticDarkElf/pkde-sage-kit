@@ -88,6 +88,10 @@
     "gapless": {
       "type": "boolean",
       "default": false
+    },
+    "bleed": {
+      "type": "boolean",
+      "default": false
     }
   },
   "supports": {

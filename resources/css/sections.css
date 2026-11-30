@@ -490,7 +490,7 @@
 }
 /* A picture slot that is empty is a full-size landscape (sky, sun, two mountain ranges) that fills the slot, so it is plainly a picture to come, not an icon and a caption. The cards that draw
    their own empty slot (a post, a product, a category) carry .pkde-scene: whatever they print inside it (an icon, a label) is not shown. */
-.pkde-scene { border: 0; }
+.pkde-scene { border: 0; border-radius: 0; } /* the card's picture box rounds and clips it: no corners of its own, so no light corners show inside the box */
 .pkde-scene > * { display: none; }
 .pkde-hero .pkde-placeholder { --pkde-placeholder-ratio: var(--pkde-hero-image-ratio, 4 / 5); }
 .pkde-tai--ratio-square .pkde-placeholder { --pkde-placeholder-ratio: 1 / 1; }

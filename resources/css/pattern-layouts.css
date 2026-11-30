@@ -488,10 +488,10 @@
    edge, the number of Columns fill the content width. Flush: no padding in the cards. */
 .pkde-gallery--row { container-type: inline-size; }
 .wp-block-sage-section:has(.pkde-gallery--row) { overflow-x: clip; }
-.pkde-gallery--row .pkde-gallery__viewport { overflow-x: auto; margin-right: calc((100cqw - 100vw) / 2); }
+.pkde-gallery--row .pkde-gallery__viewport { overflow-x: auto; margin-inline: calc((100cqw - 100vw) / 2); } /* the row runs to both screen edges; the first card starts at the content edge (carousel.js, data-carousel-inset) */
 .pkde-gallery--row [data-carousel-ready] .pkde-gallery__viewport {
   overflow: visible;
-  clip-path: inset(-2rem 0 -2rem 0); /* cut at the row's own left edge: a card that goes round is moved to the far end there, and must not be seen moving */
+  clip-path: inset(-2rem 0 -2rem 0); /* cut at the row's own edges, which are the screen's: a card that goes round is moved out of sight beyond them */
   cursor: grab;
   touch-action: pan-y pinch-zoom;
 }
@@ -552,25 +552,25 @@
 .pkde-features--range .pkde-feature__media :is(img, .pkde-placeholder) { display: block; width: 100%; aspect-ratio: 5 / 4; object-fit: cover; border-radius: 0; }
 .pkde-features--range .pkde-feature__title { margin: 0 0 0.5rem; font-size: 1.375rem; font-weight: 700; color: var(--section-heading, inherit); }
 .pkde-features--range .pkde-feature__text { margin: 0 0 1rem; }
-.pkde-features--range .pkde-feature__link { display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 2px solid currentColor; border-radius: 0.5rem; font-size: 0; color: var(--section-link, currentColor); text-decoration: none; }
-.pkde-features--range .pkde-feature__link::before { content: ""; width: 1.4rem; height: 1.4rem; background: currentColor; mask: var(--pkde-arrow-right) center / contain no-repeat; }
+.pkde-features--range .pkde-feature__link { display: inline-grid; place-items: center; width: 3.25rem; height: 3.25rem; border: 3px solid currentColor; border-radius: 0.75rem; font-size: 0; color: var(--section-link, currentColor); text-decoration: none; }
+.pkde-features--range .pkde-feature__link::before { content: ""; width: 1.6rem; height: 1.6rem; background: currentColor; mask: var(--pkde-arrow-right) center / contain no-repeat; }
 .pkde-features--range .pkde-features__controls { position: absolute; inset: 0; margin: 0; padding: 0; pointer-events: none; display: block; }
-.pkde-features--range .pkde-features__arrow { position: absolute; top: 28%; width: 2rem; height: 2rem; padding: 0; border: 2px solid currentColor; border-radius: 0.4rem; background: transparent; color: var(--section-link, currentColor); font-size: 0; pointer-events: auto; }
-.pkde-features--range .pkde-features__arrow::before { content: ""; position: absolute; inset: 0.3rem; background: currentColor; mask: var(--pkde-arrow-right) center / contain no-repeat; }
-.pkde-features--range [data-carousel-prev] { left: -3.25rem; }
+.pkde-features--range .pkde-features__arrow { position: absolute; top: 26%; width: 2.5rem; height: 2.5rem; padding: 0; border: 3px solid currentColor; border-radius: 0.6rem; background: transparent; color: var(--section-link, currentColor); font-size: 0; pointer-events: auto; }
+.pkde-features--range .pkde-features__arrow::before { content: ""; position: absolute; inset: 0.35rem; background: currentColor; mask: var(--pkde-arrow-right) center / contain no-repeat; }
+.pkde-features--range [data-carousel-prev] { left: -3.75rem; }
 .pkde-features--range [data-carousel-prev]::before { transform: scaleX(-1); }
-.pkde-features--range [data-carousel-next] { right: -3.25rem; }
+.pkde-features--range [data-carousel-next] { right: -3.75rem; }
 @container (max-width: 66rem) { .pkde-features--range [data-carousel-prev] { left: 0; } .pkde-features--range [data-carousel-next] { right: 0; } }
-:root { --pkde-arrow-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h16M13 5l7 7-7 7'/%3E%3C/svg%3E"); }
+:root { --pkde-arrow-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h16M13 5l7 7-7 7'/%3E%3C/svg%3E"); }
 
 /* Hero slider: rounded corners, and the arrows beside the slider (small outlined squares) instead of over the picture */
 .pkde-slider--rounded [data-carousel-viewport] { border-radius: var(--pkde-radius-xl, 1.5rem); }
-.pkde-slider--outside { margin-inline: 3.25rem; }
-.pkde-slider--outside [data-carousel-prev], .pkde-slider--outside [data-carousel-next] { width: 2rem; height: 2rem; border: 2px solid currentColor; border-radius: 0.4rem; background: transparent; box-shadow: none; color: var(--section-link, currentColor); font-size: 0; }
-.pkde-slider--outside [data-carousel-prev] { left: -3.25rem; }
-.pkde-slider--outside [data-carousel-next] { right: -3.25rem; }
+.pkde-slider--outside { margin-inline: 3.75rem; }
+.pkde-slider--outside [data-carousel-prev], .pkde-slider--outside [data-carousel-next] { width: 2.5rem; height: 2.5rem; border: 3px solid currentColor; border-radius: 0.6rem; background: transparent; box-shadow: none; color: var(--section-link, currentColor); font-size: 0; }
+.pkde-slider--outside [data-carousel-prev] { left: -3.75rem; }
+.pkde-slider--outside [data-carousel-next] { right: -3.75rem; }
 .pkde-slider--outside [data-carousel-prev] svg, .pkde-slider--outside [data-carousel-next] svg { display: none; }
-.pkde-slider--outside [data-carousel-prev]::before, .pkde-slider--outside [data-carousel-next]::before { content: ""; position: absolute; inset: 0.3rem; background: currentColor; mask: var(--pkde-arrow-right) center / contain no-repeat; }
+.pkde-slider--outside [data-carousel-prev]::before, .pkde-slider--outside [data-carousel-next]::before { content: ""; position: absolute; inset: 0.35rem; background: currentColor; mask: var(--pkde-arrow-right) center / contain no-repeat; }
 .pkde-slider--outside [data-carousel-prev]::before { transform: scaleX(-1); }
 
 /* Hero slide, split: the picture on the left, a coloured panel on the right with the title, a category line, the text and one small arrow button */
@@ -711,3 +711,17 @@
 .pkde-features--link-button .pkde-feature__link.pkde-feature__link.pkde-feature__link { display: inline-block; margin-top: 1rem; padding: 0.75rem 1.75rem; border-radius: 0.5rem; background: var(--section-button-bg, #1f2937); color: var(--section-button-text, #fff); font-weight: 800; letter-spacing: 0.02em; text-transform: uppercase; text-decoration: none; }
 .pkde-features--link-button.pkde-features--centered .pkde-feature { text-align: center; }
 .pkde-features--link-button .pkde-feature__media img, .pkde-features--link-button .pkde-feature__media .pkde-placeholder { border-radius: var(--pkde-radius-lg, 1rem); }
+
+/* Hero slider, full screen: the whole width and the whole height of the screen, no space round it; each slide's text stays at the page width */
+.wp-block-sage-section:has(.pkde-slider--full) { padding-block: 0; overflow-x: clip; }
+.wp-block-sage-section > .pkde-slider--full { width: 100vw; max-width: none !important; margin-inline: calc(50% - 50vw) !important; } /* WordPress's constrained layout centres a Section's children at the content width, with !important */
+.pkde-slider--full [data-carousel-viewport] { border-radius: 0; }
+.pkde-slider--full .pkde-section.wp-block-sage-hero-slide { min-height: 100svh; }
+.pkde-slider--full .pkde-slide--split { min-height: 100svh; }
+
+/* Image Gallery, edge to edge: the pictures run across the whole screen, with no space above or below (a strip, a banner of pictures) */
+.wp-block-sage-section:has(.pkde-gallery--bleed) { padding-block: 0; overflow-x: clip; }
+.wp-block-sage-section > .pkde-gallery--bleed { width: 100vw; max-width: none !important; margin-inline: calc(50% - 50vw) !important; }
+
+/* Columns holding the coloured shape cards: a gap between the cards */
+.wp-block-columns:has(.pkde-cta--shape) { gap: clamp(1rem, 3vw, 2rem); }

@@ -44,7 +44,7 @@ $contain = ($attributes['fit'] ?? 'cover') === 'contain';
 // An optional "View all" tab under the pictures (the block's link text, address and tab setting); pinned, it hangs from the Section's bottom edge
 $tab = in_array($attributes['linkTab'] ?? '', ['tab', 'pinned'], true) && trim((string) ($attributes['linkText'] ?? '')) !== '' && trim((string) ($attributes['linkUrl'] ?? '')) !== '';
 $row = ! empty($attributes['row']);
-$classes = trim(($contain ? 'pkde-gallery--contain' : '') . ($row ? ' pkde-gallery--row' : '') . (! empty($attributes['flush']) ? ' pkde-gallery--flush' : '') . (! empty($attributes['gapless']) ? ' pkde-gallery--gapless' : '') . (! empty($attributes['centered']) ? ' pkde-gallery--centered' : '') . ($tab && $attributes['linkTab'] === 'pinned' ? ' has-pinned-tab' : ''));
+$classes = trim(($contain ? 'pkde-gallery--contain' : '') . ($row ? ' pkde-gallery--row' : '') . (! empty($attributes['flush']) ? ' pkde-gallery--flush' : '') . (! empty($attributes['gapless']) ? ' pkde-gallery--gapless' : '') . (! empty($attributes['bleed']) ? ' pkde-gallery--bleed' : '') . (! empty($attributes['centered']) ? ' pkde-gallery--centered' : '') . ($tab && $attributes['linkTab'] === 'pinned' ? ' has-pinned-tab' : ''));
 $wrapper_args = $classes !== '' ? ['class' => $classes] : [];
 $row && $wrapper_args['style'] = '--pkde-gallery-cols:' . $columns;
 $wrapper_attributes = get_block_wrapper_attributes($wrapper_args);
@@ -107,7 +107,7 @@ $wrapper_attributes = get_block_wrapper_attributes($wrapper_args);
 
 if ($row && str_contains($pictures, '<div class="')) {
     // The row that loops is the same carousel as the other rows (resources/js/carousel.js): a viewport around the grid, the grid its track. It goes round, and moves by itself when Autoplay is on.
-    $pictures = '<div class="pkde-gallery__carousel" data-carousel data-carousel-loop="true" data-carousel-autoplay="' . (! empty($attributes['autoplay']) ? 'true' : 'false') . '" data-carousel-autoplay-delay="3000"><div class="pkde-gallery__viewport" data-carousel-viewport>'
+    $pictures = '<div class="pkde-gallery__carousel" data-carousel data-carousel-loop="true" data-carousel-inset data-carousel-autoplay="' . (! empty($attributes['autoplay']) ? 'true' : 'false') . '" data-carousel-autoplay-delay="3000"><div class="pkde-gallery__viewport" data-carousel-viewport>'
         . preg_replace('/<div class="((?:mt-6 )?)grid /', '<div data-carousel-track class="$1grid ', $pictures, 1) . '</div>'
         . '</div>';
 }

@@ -39,7 +39,9 @@ document.querySelectorAll('[data-carousel]').forEach((root) => {
   const duration = Number(root.dataset.carouselDuration) || 25;
 
   root.setAttribute('data-carousel-ready', ''); // CSS: without script the row simply scrolls sideways
-  const emblaApi = EmblaCarousel(viewport, { loop, align: 'start', duration }, autoplay ? [autoplay] : []);
+  // `data-carousel-inset`: the viewport runs wider than the block (a row that bleeds to both screen edges); the first slide still starts where the block starts
+  const inset = root.hasAttribute('data-carousel-inset') ? () => Math.max(0, (viewport.offsetWidth - root.offsetWidth) / 2) : 'start';
+  const emblaApi = EmblaCarousel(viewport, { loop, align: inset, duration }, autoplay ? [autoplay] : []);
 
   const toggle = root.querySelector('[data-carousel-autoplay-toggle]');
 
