@@ -13,7 +13,7 @@
  * A value is a palette reference: `sage-200` (a step), `sage-exact` or `sage` (the colour's exact hex), `#ffffff`, `transparent`, or for
  * `muted` an object { "color": <reference>, "opacity": 70 }. Bare `white` and `black` are the palette's own white and black exacts.
  */
-import { wcagContrast, toRgb, shade, steps } from './color-math.mjs';
+import { wcagContrast, toRgb, toOklch, shade, steps } from './color-math.mjs';
 import { resolveButtonsFor, BUTTON_CONTEXTS, TYPE_CASES, TYPE_SIZES, TYPE_FONTS } from './buttons.mjs';
 
 // Optional roles: written to the CSS only where a theme declares them, so a palette without them generates exactly what it did before.
@@ -93,10 +93,10 @@ function normalise(spec) {
 
 /**
  * @param {Array} colors the palette
- * @param {{ buttons?: object|null }} [options] `buttons`: the resolved `buttons` declaration (bin/lib/buttons.mjs); with it the button roles of every section and card are OUTPUTS of one declaration
+ * @param {{ buttons?: object|null, pairing?: 'accent'|'harmony' }} [options] `pairing`: 'accent' (the default) tries the palette's accent colour first, then brand, then the rest, wherever it reaches the contrast; 'harmony' orders them by how well each goes with a COLOURED section (see pairingOrder); a neutral background keeps the accent-first order. `buttons`: `buttons`: the resolved `buttons` declaration (bin/lib/buttons.mjs); with it the button roles of every section and card are OUTPUTS of one declaration
  *   (a role a colour declares itself still wins), without it nothing changes.
  */
-export function createBuilder(colors, { buttons: buttonsDecl = null } = {}) {
+export function createBuilder(colors, { buttons: buttonsDecl = null, pairing = 'accent' } = {}) {
   const resolver = createResolver(colors);
   const whiteColor = colors.find((color) => color.role === 'white');
   const blackColor = colors.find((color) => color.role === 'black');
@@ -105,6 +105,42 @@ export function createBuilder(colors, { buttons: buttonsDecl = null } = {}) {
   const brandish = colors
     .filter((color) => color.role !== 'black' && color.role !== 'white')
     .sort((a, b) => (a.role === 'accent' ? -1 : b.role === 'accent' ? 1 : 0) || (a.role === 'brand' ? -1 : b.role === 'brand' ? 1 : 0));
+
+  /**
+   * The colours a heading, link, icon or button can be drawn in, best first, for a section of the colour `ownerName` whose background is `bgRef`.
+   * 'accent' pairing: always the palette order (accent, brand, the rest). 'harmony' pairing: on a coloured section, by how well each goes with it, and on a neutral one (white,
+   * greys, black) the same accent-first order. The score of a candidate against the section colour (hue, lightness and chroma in OKLCH):
+   *   - hue: opposite hues (120 degrees or more apart) are complementary and score best, but only with a lightness gap of .15 or more (a colour at the same lightness vibrates);
+   *     the same family (70 degrees or less: navy with teal or light blue) is a tonal pairing and scores well; hues between clash and score low;
+   *   - a lightness gap of .4 or more is worth the most (a dark colour on a light one reads as a deliberate pair);
+   *   - brand beats accent beats the other colours by a little, so a tie goes to the palette's own order; a grey candidate goes last.
+   * Only the ORDER changes: every candidate still has to reach the same contrast to be used.
+   */
+  function pairingOrder(ownerName, bgRef) {
+    if (pairing !== 'harmony') return brandish;
+    const owner = oklchOf(ownerName);
+    if (!owner || (owner.c ?? 0) < 0.03) return brandish;
+    const bgLightness = oklchOf(bgRef)?.l ?? owner.l;
+    const hueGap = (a, b) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
+    const score = (color) => {
+      const candidate = oklchOf(color.name);
+      if (!candidate || (candidate.c ?? 0) < 0.03) return -1;
+      const gap = hueGap(candidate.h ?? 0, owner.h ?? 0);
+      const lightnessGap = Math.abs(candidate.l - bgLightness);
+      const harmony = gap >= 120 ? (lightnessGap >= 0.15 ? 1 : 0.4) : gap <= 70 ? 0.8 : 0.25;
+      const weight = color.role === 'brand' ? 1 : color.role === 'accent' ? 0.6 : 0.3;
+
+      return 0.45 * harmony + 0.35 * Math.min(1, lightnessGap / 0.4) + 0.25 * weight;
+    };
+
+    return [...brandish].sort((a, b) => score(b) - score(a) || brandish.indexOf(a) - brandish.indexOf(b));
+  }
+
+  function oklchOf(name) {
+    const value = resolver.value(name);
+
+    return value ? toOklch(value) : null;
+  }
 
   function ratio(spec, bgRef) {
     const { color, opacity } = normalise(spec);
@@ -142,8 +178,8 @@ export function createBuilder(colors, { buttons: buttonsDecl = null } = {}) {
    * rest; a SOLID theme leaves its own colour out) whose exact value passes, else the nearest step of that same hue that does (darker on a light background, lighter on a
    * dark one); a colour that cannot be told from the section's text is skipped. null when no hue can do it.
    */
-  function highlightFor(bgRef, ownerName, { solid, min, textRef }) {
-    for (const color of brandish) {
+  function highlightFor(bgRef, ownerName, { solid, min, textRef, order = brandish }) {
+    for (const color of order) {
       if (solid && color.name === ownerName) continue;
       const exact = resolver.value(color.name);
       const nearest = steps.filter((step) => step > 100 && step < 900)
@@ -160,9 +196,12 @@ export function createBuilder(colors, { buttons: buttonsDecl = null } = {}) {
    * The matrix for a background, filled in by contrast alone. `ownerName` is the colour the background belongs to; a SOLID theme leaves
    * that colour out of the heading/link candidates (it would vanish on itself), a light theme keeps it (and its deep shades).
    */
-  function autofill(bgRef, ownerName, { solid, buttonMin = 3, textRef = null }) {
+  function autofill(bgRef, ownerName, { solid, buttonMin = 3, textRef = null, context = null }) {
     const text = textRef ?? bestNeutral(bgRef);
-    const exacts = brandish.filter((color) => !(solid && color.name === ownerName)).map((color) => color.name);
+    // the colours are tried in the order that suits the SECTION the surface sits in (a white card inside a yellow section pairs with the yellow, not with the white)
+    const order = pairingOrder(context?.owner ?? ownerName, context?.bg ?? bgRef);
+    // A section's headings and links keep the palette order; a card (it has a `context`: the section it sits in) pairs its heading, price and link with that section like its button.
+    const exacts = (context ? order : brandish).filter((color) => !(solid && color.name === ownerName)).map((color) => color.name);
     const ownerShades = solid ? [] : [`${ownerName}-800`, `${ownerName}-900`];
     const tints = brandish.flatMap((color) => (lightnessOf(bgRef) === 'dark' ? [`${color.name}-50`] : [`${color.name}-950`]));
     const candidates = [...exacts, ...ownerShades, ...tints];
@@ -181,7 +220,7 @@ export function createBuilder(colors, { buttons: buttonsDecl = null } = {}) {
       if (ratio({ color: text, opacity }, bgRef) >= 4.5) { muted = { color: text, opacity }; break; }
     }
 
-    const button = brandish
+    const button = order
       .map((color) => color.name)
       .find((ref) => ratio(ref, bgRef) >= buttonMin && Math.max(...neutrals.map((n) => ratio(n, ref))) >= 4.5 && ref !== ownerName);
     const buttonBg = button ?? text;
@@ -190,7 +229,7 @@ export function createBuilder(colors, { buttons: buttonsDecl = null } = {}) {
     const buttonBorder = (ratio(buttonBg, bgRef) ?? 21) < THRESHOLD.buttonSurface ? buttonText : buttonBg;
 
     // the decorative colour (small rules, dividers and the kit's icons): a brand highlight at 3:1; the icon role defaults to it, a declared `icon` still wins
-    const accent = highlightFor(bgRef, ownerName, { solid, min: THRESHOLD.accent, textRef: text }) ?? pick(3) ?? text;
+    const accent = highlightFor(bgRef, ownerName, { solid, min: THRESHOLD.accent, textRef: text, order }) ?? pick(3) ?? text;
 
     return {
       weak,
@@ -208,7 +247,7 @@ export function createBuilder(colors, { buttons: buttonsDecl = null } = {}) {
         buttonAltText: text,
         icon: accent,
         border,
-        eyebrow: highlightFor(bgRef, ownerName, { solid, min: THRESHOLD.eyebrow, textRef: text }) ?? candidates.find((ref) => ratio(ref, bgRef) >= 4.5 && (ratio(ref, text) ?? 21) >= THRESHOLD.linkText) ?? text,
+        eyebrow: highlightFor(bgRef, ownerName, { solid, min: THRESHOLD.eyebrow, textRef: text, order }) ?? candidates.find((ref) => ratio(ref, bgRef) >= 4.5 && (ratio(ref, text) ?? 21) >= THRESHOLD.linkText) ?? text,
         accent,
       },
     };
@@ -243,7 +282,7 @@ export function createBuilder(colors, { buttons: buttonsDecl = null } = {}) {
       cardOwner = parsed?.name ?? cardOwner;
     }
 
-    const auto = autofill(cardBg, cardOwner, { solid: false, buttonMin: 4.5 });
+    const auto = autofill(cardBg, cardOwner, { solid: false, buttonMin: 4.5, context: { owner: ownerName, bg: bgRef } });
     const m = auto.matrix;
 
     return { cardBg, cardHeading: m.heading, cardText: m.text, cardMuted: m.muted, cardBorder: m.border, cardButtonBg: m.buttonBg, cardButtonText: m.buttonText, cardButtonBorder: m.buttonBorder, cardIcon: m.icon, cardEyebrow: m.eyebrow, cardAccent: m.accent };
@@ -351,7 +390,8 @@ export function createBuilder(colors, { buttons: buttonsDecl = null } = {}) {
         colour: color.name,
         mode: 'solid',
         matrix: matrixFor(color, 'solid', solidBg, { solid: true }),
-        dark: matrixFor(color, 'dark', declared(color, 'dark').background ?? solidBg, { solid: true }),
+        // dark mode: a solid colour keeps its colour, but the white role is the page itself: it goes to the near-black of the palette (its 950 step) unless the palette declares a dark background
+        dark: matrixFor(color, 'dark', declared(color, 'dark').background ?? (color.role === 'white' && blackColor ? `${blackColor.name}-950` : solidBg), { solid: true }),
       });
       if (color.role === 'white') continue; // a light version of white is just white
       const lightBg = declared(color, 'light').background ?? `${color.name}-100`;

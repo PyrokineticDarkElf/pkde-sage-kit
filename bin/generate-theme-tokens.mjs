@@ -839,7 +839,8 @@ try {
     if (existingButtons !== undefined) palette.buttons = existingButtons;
   }
   const buttonsDeclaration = resolveButtonsDeclaration(palette.buttons, { resolver: createResolver(palette.colors), colors: palette.colors }, fail);
-  const builder = createBuilder(palette.colors, { buttons: buttonsDeclaration });
+  if (palette.pairing !== undefined && !['accent', 'harmony'].includes(palette.pairing)) fail('"pairing" in config/brand-palette.json must be "accent" (the default: the accent colour first) or "harmony" (the colour that goes best with each coloured section first).');
+  const builder = createBuilder(palette.colors, { buttons: buttonsDeclaration, pairing: palette.pairing ?? 'accent' });
   sectionThemeResult = { builder, themes: builder.themes(), buttons: buttonsDeclaration ? { declaration: buttonsDeclaration, page: builder.pageButtons() } : null };
 } catch (error) {
   fail(error.message);
