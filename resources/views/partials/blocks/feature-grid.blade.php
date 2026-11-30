@@ -41,6 +41,6 @@
     <div class="pkde-features__grid">{!! $content !!}</div>
   @endif
   @if ($linkUrl !== '' && $linkText !== '')
-    <p class="pkde-features__more"><a href="{{ esc_url($linkUrl) }}">{{ $linkText }}</a></p>
+    <p class="pkde-features__more"><a @class(['pkde-btn' => $linkButton ?? false]) href="{{ esc_url($linkUrl) }}">{{ $linkText }}</a></p>
   @endif
 </div>

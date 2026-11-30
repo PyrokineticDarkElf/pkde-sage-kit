@@ -9,7 +9,7 @@ import { CardColourPanel } from '../../js/card-colour-panel.jsx';
 const TEMPLATE = [['sage/feature-item'], ['sage/feature-item'], ['sage/feature-item']];
 
 function Edit({ attributes, setAttributes }) {
-  const { eyebrow, heading, intro, columns, variant, centered, templateLock, cardTheme, cardButton, linkText, linkUrl, loop, autoplay, autoplayDelay, speed, showDots, showArrows } = attributes;
+  const { eyebrow, heading, intro, columns, variant, centered, templateLock, cardTheme, cardButton, linkText, linkUrl, loop, autoplay, autoplayDelay, speed, showDots, showArrows, shape, labelStyle, linkStyle } = attributes;
   const blockProps = useBlockProps({
     className: `pkde-block pkde-features pkde-features--${variant} pkde-features--cols-${columns}${centered ? ' pkde-features--centered' : ''}${cardTheme ? ` has-card-theme-${cardTheme}` : ''}`,
     style: {
@@ -17,7 +17,7 @@ function Edit({ attributes, setAttributes }) {
       ...(cardButton ? { '--section-card-button-bg': `var(--color-${cardButton})`, '--section-card-button-text': `var(--color-${cardButton}-fg)`, '--section-card-button-border': `var(--color-${cardButton})` } : {}),
     },
   });
-  const innerProps = useInnerBlocksProps({ className: variant === 'people' ? 'pkde-features__track' : 'pkde-features__grid' }, { allowedBlocks: ['sage/feature-item'], template: TEMPLATE, templateLock, orientation: 'horizontal' });
+  const innerProps = useInnerBlocksProps({ className: (variant === 'people' || variant === 'range') ? 'pkde-features__track' : 'pkde-features__grid' }, { allowedBlocks: ['sage/feature-item'], template: TEMPLATE, templateLock, orientation: 'horizontal' });
 
   return (
     <>
@@ -27,15 +27,18 @@ function Edit({ attributes, setAttributes }) {
           <SelectControl
             label={__('Style', 'sage')}
             value={variant}
-            options={[{ value: 'plain', label: __('Plain', 'sage') }, { value: 'cards', label: __('Each item in a box', 'sage') }, { value: 'people', label: __('People: picture cards in a row that scrolls', 'sage') }]}
+            options={[{ value: 'plain', label: __('Plain', 'sage') }, { value: 'cards', label: __('Each item in a box', 'sage') }, { value: 'people', label: __('People: picture cards in a row that scrolls', 'sage') }, { value: 'portraits', label: __('Portraits: pictures with a name and role beneath', 'sage') }, { value: 'pictures', label: __('Picture tiles with a label, a coloured panel with text on hover', 'sage') }, { value: 'range', label: __('Range: pictures with a title, text and a link icon, in a row with arrows at the sides', 'sage') }]}
             onChange={(value) => setAttributes({ variant: value })}
           />
+          {variant === 'portraits' && <SelectControl label={__('Picture shape', 'sage')} value={shape || 'square'} options={[{ value: 'square', label: __('Rounded square', 'sage') }, { value: 'circle', label: __('Circle', 'sage') }]} onChange={(value) => setAttributes({ shape: value })} />}
+          {variant === 'pictures' && <SelectControl label={__('Label', 'sage')} value={labelStyle || 'bar'} options={[{ value: 'bar', label: __('A bar along the bottom (text on hover)', 'sage') }, { value: 'centre', label: __('In the middle of the picture', 'sage') }]} onChange={(value) => setAttributes({ labelStyle: value })} />}
+          <SelectControl label={__('Link under the items: look', 'sage')} value={linkStyle || 'link'} options={[{ value: 'link', label: __('A text link', 'sage') }, { value: 'button', label: __('A button', 'sage') }]} onChange={(value) => setAttributes({ linkStyle: value })} />
           <ToggleControl label={__('Centre the items', 'sage')} checked={!!centered} onChange={(value) => setAttributes({ centered: value })} />
           <TextControl label={__('Small heading above the title', 'sage')} value={eyebrow} onChange={(value) => setAttributes({ eyebrow: value })} />
           <TextControl label={__('Link under the items: text', 'sage')} value={linkText} onChange={(value) => setAttributes({ linkText: value })} />
           <TextControl label={__('Link under the items: address', 'sage')} value={linkUrl} onChange={(value) => setAttributes({ linkUrl: value })} />
         </PanelBody>
-        {variant === 'people' && (
+        {(variant === 'people' || variant === 'range') && (
           <PanelBody title={__('Carousel', 'sage')} initialOpen={false}>
             <ToggleControl label={__('Dots under the row', 'sage')} checked={showDots !== false} onChange={(value) => setAttributes({ showDots: value })} />
             <ToggleControl label={__('Previous and next arrows', 'sage')} checked={!!showArrows} onChange={(value) => setAttributes({ showArrows: value })} />
@@ -61,7 +64,7 @@ function Edit({ attributes, setAttributes }) {
           <RichText tagName="h2" className="pkde-features__title" value={heading} onChange={(value) => setAttributes({ heading: value })} placeholder={__('Section heading (optional)…', 'sage')} />
           <RichText tagName="p" className="pkde-features__intro" value={intro} onChange={(value) => setAttributes({ intro: value })} placeholder={__('A line of introduction (optional)…', 'sage')} />
         </div>
-        {variant === 'people' ? <div className="pkde-features__grid"><div {...innerProps} /></div> : <div {...innerProps} />}
+        {(variant === 'people' || variant === 'range') ? <div className="pkde-features__grid"><div {...innerProps} /></div> : <div {...innerProps} />}
         {linkUrl && linkText ? <p className="pkde-features__more"><span>{linkText}</span></p> : null}
       </div>
     </>

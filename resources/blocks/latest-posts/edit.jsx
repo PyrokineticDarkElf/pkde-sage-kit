@@ -11,8 +11,8 @@ import { ServerPreview } from '../../js/server-preview.jsx';
 function Edit({ attributes, setAttributes }) {
   const { heading, description, count, postType, categoryId, layout, cardLook, pinViewAll, headingTab, source = 'latest' } = attributes;
   // The older layout values panel, overlay and label mean the grid with that card look
-  const arrangement = ['feature', 'list', 'rail'].includes(layout) ? layout : 'cards';
-  const look = arrangement === 'feature' || arrangement === 'list' ? '' : (cardLook || (['panel', 'overlay', 'label'].includes(layout) ? layout : ''));
+  const arrangement = ['feature', 'list', 'rail', 'thumbs'].includes(layout) ? layout : 'cards';
+  const look = arrangement === 'feature' || arrangement === 'list' || arrangement === 'thumbs' ? '' : (cardLook || (['panel', 'overlay', 'label', 'article'].includes(layout) ? layout : ''));
   const blockProps = useBlockProps();
 
   const categories = useSelect(
@@ -72,8 +72,9 @@ function Edit({ attributes, setAttributes }) {
               { value: 'rail', label: __('Row that scrolls', 'sage') },
               { value: 'feature', label: __('One large post beside a list', 'sage') },
               { value: 'list', label: __('Compact dated list', 'sage') },
+              { value: 'thumbs', label: __('Rows: a small picture beside the title and Read more', 'sage') },
             ]}
-            onChange={(value) => setAttributes({ layout: value, cardLook: value === 'feature' || value === 'list' ? '' : look })}
+            onChange={(value) => setAttributes({ layout: value, cardLook: value === 'feature' || value === 'list' || value === 'thumbs' ? '' : look })}
           />
           {(arrangement === 'cards' || arrangement === 'rail') && (
             <SelectControl
@@ -85,6 +86,7 @@ function Edit({ attributes, setAttributes }) {
                 { value: 'panel', label: __('Picture with a coloured panel: title, text, author', 'sage') },
                 { value: 'overlay', label: __('Picture behind the text, under a dark tint', 'sage') },
                 { value: 'label', label: __('Tall picture with a coloured label: title and category', 'sage') },
+                { value: 'article', label: __('Article card: author, date and category, the title, a Read now button', 'sage') },
               ]}
               onChange={(value) => setAttributes({ cardLook: value, layout: arrangement })}
             />

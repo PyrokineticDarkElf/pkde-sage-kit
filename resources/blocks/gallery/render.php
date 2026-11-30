@@ -44,7 +44,7 @@ $contain = ($attributes['fit'] ?? 'cover') === 'contain';
 // An optional "View all" tab under the pictures (the block's link text, address and tab setting); pinned, it hangs from the Section's bottom edge
 $tab = in_array($attributes['linkTab'] ?? '', ['tab', 'pinned'], true) && trim((string) ($attributes['linkText'] ?? '')) !== '' && trim((string) ($attributes['linkUrl'] ?? '')) !== '';
 $row = ! empty($attributes['row']);
-$classes = trim(($contain ? 'pkde-gallery--contain' : '') . ($row ? ' pkde-gallery--row' : '') . (! empty($attributes['flush']) ? ' pkde-gallery--flush' : '') . (! empty($attributes['centered']) ? ' pkde-gallery--centered' : '') . ($tab && $attributes['linkTab'] === 'pinned' ? ' has-pinned-tab' : ''));
+$classes = trim(($contain ? 'pkde-gallery--contain' : '') . ($row ? ' pkde-gallery--row' : '') . (! empty($attributes['flush']) ? ' pkde-gallery--flush' : '') . (! empty($attributes['gapless']) ? ' pkde-gallery--gapless' : '') . (! empty($attributes['centered']) ? ' pkde-gallery--centered' : '') . ($tab && $attributes['linkTab'] === 'pinned' ? ' has-pinned-tab' : ''));
 $wrapper_args = $classes !== '' ? ['class' => $classes] : [];
 $row && $wrapper_args['style'] = '--pkde-gallery-cols:' . $columns;
 $wrapper_attributes = get_block_wrapper_attributes($wrapper_args);

@@ -34,7 +34,7 @@ if ($images === [] && ! empty($attributes['placeholder'])) {
 }
 
 echo view('pkde-kit::partials.blocks.text-and-image', [
-    'wrapper' => get_block_wrapper_attributes(['class' => trim("pkde-block pkde-tai pkde-tai--ratio-{$ratio}" . ($side === 'left' ? ' pkde-split--media-left' : ''))]),
+    'wrapper' => get_block_wrapper_attributes(['class' => trim("pkde-block pkde-tai pkde-tai--ratio-{$ratio}" . (in_array($attributes['imageShape'] ?? '', ['circle', 'soft'], true) ? " pkde-tai--shape-{$attributes['imageShape']}" : '') . ($side === 'left' ? ' pkde-split--media-left' : ''))]),
     'eyebrow' => (string) ($attributes['eyebrow'] ?? ''),
     'content' => $content,
     'images' => $images,

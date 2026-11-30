@@ -5,8 +5,13 @@
   "title": "Hero Slider",
   "category": "design",
   "icon": "cover-image",
-  "description": "A collection of miniature hero sections you swipe or scroll between — add a Hero Slide block for each one.",
-  "keywords": ["hero", "slider", "carousel", "banner"],
+  "description": "A collection of miniature hero sections you swipe or scroll between \u2014 add a Hero Slide block for each one.",
+  "keywords": [
+    "hero",
+    "slider",
+    "carousel",
+    "banner"
+  ],
   "textdomain": "sage",
   "attributes": {
     "showArrows": {
@@ -28,11 +33,22 @@
     "autoplayDelay": {
       "type": "number",
       "default": 5000
+    },
+    "rounded": {
+      "type": "boolean",
+      "default": false
+    },
+    "outsideArrows": {
+      "type": "boolean",
+      "default": false
     }
   },
   "supports": {
     "html": false,
-    "align": ["wide", "full"]
+    "align": [
+      "wide",
+      "full"
+    ]
   },
   "render": "file:./render.php"
 }

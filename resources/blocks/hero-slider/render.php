@@ -35,7 +35,7 @@ $loop = ! empty($attributes['loop']);
 $autoplay = ! empty($attributes['autoplay']) && $slide_count > 1;
 $autoplay_delay = max(1000, (int) ($attributes['autoplayDelay'] ?? 5000));
 
-$wrapper_attributes = get_block_wrapper_attributes(['class' => 'relative']);
+$wrapper_attributes = get_block_wrapper_attributes(['class' => trim('relative' . (! empty($attributes['rounded']) ? ' pkde-slider--rounded' : '') . (! empty($attributes['outsideArrows']) ? ' pkde-slider--outside' : ''))]);
 ?>
 <div <?php echo $wrapper_attributes; ?>>
     <div

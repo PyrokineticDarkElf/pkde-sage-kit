@@ -5,10 +5,16 @@
   "title": "Hero Slide",
   "category": "widgets",
   "icon": "cover-image",
-  "description": "One slide of a Hero Slider — its own heading, supporting text, background image, and button. Only usable inside a Hero Slider block.",
-  "keywords": ["hero", "slider", "slide"],
+  "description": "One slide of a Hero Slider \u2014 its own heading, supporting text, background image, and button. Only usable inside a Hero Slider block.",
+  "keywords": [
+    "hero",
+    "slider",
+    "slide"
+  ],
   "textdomain": "sage",
-  "parent": ["sage/hero-slider"],
+  "parent": [
+    "sage/hero-slider"
+  ],
   "attributes": {
     "heading": {
       "type": "string",
@@ -42,6 +48,22 @@
       "default": ""
     },
     "theme": {
+      "type": "string",
+      "default": ""
+    },
+    "placeholder": {
+      "type": "boolean",
+      "default": false
+    },
+    "layout": {
+      "type": "string",
+      "enum": [
+        "overlay",
+        "split"
+      ],
+      "default": "overlay"
+    },
+    "category": {
       "type": "string",
       "default": ""
     }

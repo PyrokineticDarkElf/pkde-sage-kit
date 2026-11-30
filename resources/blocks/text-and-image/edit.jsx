@@ -14,7 +14,7 @@ const TEMPLATE = [
 const ALLOWED = ['core/heading', 'core/paragraph', 'core/list', 'core/buttons', 'core/quote', 'core/separator', 'core/spacer', 'core/group', 'sage/feature-grid'];
 
 function Edit({ attributes, setAttributes }) {
-  const { imageUrl, imageId, imageAlt, extraImages, imageSide, imageRatio, eyebrow, templateLock, badgeValue, badgeLabel } = attributes;
+  const { imageUrl, imageId, imageAlt, extraImages, imageSide, imageRatio, eyebrow, templateLock, badgeValue, badgeLabel, imageShape } = attributes;
   const blockProps = useBlockProps({ className: `pkde-block pkde-tai pkde-tai--ratio-${imageRatio}${imageSide === 'left' ? ' pkde-split--media-left' : ''}` });
   const innerProps = useInnerBlocksProps({ className: 'pkde-tai__blocks' }, { template: TEMPLATE, allowedBlocks: ALLOWED, templateLock });
   const pictures = imageUrl ? [{ url: imageUrl, alt: imageAlt }, ...(extraImages || [])] : [];
@@ -57,6 +57,7 @@ function Edit({ attributes, setAttributes }) {
             ]}
             onChange={(value) => setAttributes({ imageRatio: value })}
           />
+          <SelectControl label={__('Picture corners', 'sage')} value={imageShape || ''} options={[{ value: '', label: __('As the site draws pictures', 'sage') }, { value: 'soft', label: __('Rounded, with a soft shadow', 'sage') }, { value: 'circle', label: __('A circle (use a square picture)', 'sage') }]} onChange={(value) => setAttributes({ imageShape: value })} />
           <TextControl label={__('Small heading above the text', 'sage')} value={eyebrow} onChange={(value) => setAttributes({ eyebrow: value })} />
           <MediaUploadCheck>
             <MediaUpload

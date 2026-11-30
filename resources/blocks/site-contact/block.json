@@ -28,6 +28,10 @@
     "row": {
       "type": "boolean",
       "default": false
+    },
+    "stacked": {
+      "type": "boolean",
+      "default": false
     }
   },
   "supports": {

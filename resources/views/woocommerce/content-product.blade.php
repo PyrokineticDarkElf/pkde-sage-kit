@@ -17,7 +17,9 @@
   // .woocommerce ul.products > .product) rule for what the marker class does.
   $cardStyle = $GLOBALS['pkde_product_card_style'] ?? 'white';
   // The Tiles look of a Product Loop block (also bridged via $GLOBALS): a star on a featured product and the SKU under the title
-  $tiles = ($GLOBALS['pkde_product_card_look'] ?? '') === 'tiles';
+  $cardLook = (string) ($GLOBALS['pkde_product_card_look'] ?? '');
+  $tiles = in_array($cardLook, ['tiles', 'framed'], true); // the star on a featured product; the SKU shows in these and in the detailed look
+  $showSku = in_array($cardLook, ['tiles', 'framed', 'detailed'], true);
 @endphp
 
 <li @php(wc_product_class(trim('pkde-product-card group relative flex flex-col gap-3 ' . ($cardStyle !== 'white' ? "pkde-card-{$cardStyle}" : '')), $product))>
@@ -62,7 +64,7 @@
     </h2>
     @php(do_action('woocommerce_shop_loop_item_title'))
 
-    @if ($tiles && $product->get_sku() !== '')
+    @if ($showSku && $product->get_sku() !== '')
       <span class="pkde-product-card__sku">{{ __('SKU:', 'sage') }} {{ $product->get_sku() }}</span>
     @endif
 
@@ -73,6 +75,10 @@
     <div class="text-sm text-[color:var(--pkde-card-content)] opacity-75">
       {!! $product->get_price_html() !!}
     </div>
+    @if ($cardLook === 'detailed')
+      @php($stars = (int) round((float) $product->get_average_rating()))
+      <p class="pkde-product-card__stars" role="img" aria-label="{{ sprintf(__('Rated %d out of 5', 'sage'), $stars) }}">@for ($i = 1; $i <= 5; $i++)<span @class(['is-on' => $i <= $stars])>★</span>@endfor</p>
+    @endif
     @php(do_action('woocommerce_after_shop_loop_item_title'))
 
     {{-- The short description: only the list view shows it (shop-pages.css); the grid card hides it. --}}

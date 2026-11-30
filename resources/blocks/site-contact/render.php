@@ -28,7 +28,7 @@ $components = [
     'places' => '<x-site-address :index="$i" :label="$label" />',
 ];
 ?>
-<div <?php echo get_block_wrapper_attributes(['class' => 'pkde-block pkde-site-contact' . ($row ? ' pkde-site-contact--row' : '')]); ?>>
+<div <?php echo get_block_wrapper_attributes(['class' => 'pkde-block pkde-site-contact' . ($row ? ' pkde-site-contact--row' : '') . (! empty($attributes['stacked']) ? ' pkde-site-contact--stacked' : '')]); ?>>
     <ul class="pkde-site-contact__list">
         <?php foreach ($order as $group) : ?>
             <?php foreach ($groups[$group] as $i => $unused) : ?>

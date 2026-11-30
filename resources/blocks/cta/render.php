@@ -39,6 +39,34 @@ if ($style === 'link') {
     return;
 }
 
+// The `notice` layout: a slim centred band: an icon (a star, or an information bubble), a heading and a line of text, no button. The icon sits beside the heading, or above it.
+if ($style === 'notice') {
+    $icons = [
+        'star' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2.8l2.9 5.9 6.5.9-4.7 4.6 1.1 6.4-5.8-3.1-5.8 3.1 1.1-6.4-4.7-4.6 6.5-.9L12 2.8z" /></svg>',
+        'info' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 20.5l1.6-4.8A8.5 8.5 0 1 1 21 11.5z" /><path d="M12 11v5M12 7.6v.1" /></svg>',
+    ];
+    $icon = $icons[$attributes['icon'] ?? ''] ?? '';
+    echo '<div ' . get_block_wrapper_attributes(['class' => 'pkde-block pkde-cta pkde-cta--notice' . (! empty($attributes['iconAbove']) ? ' pkde-cta--icon-above' : '')]) . '>'
+        . ($icon !== '' ? '<span class="pkde-cta__badge-icon">' . $icon . '</span>' : '')
+        . ($heading !== '' ? '<h2 class="pkde-cta__title">' . wp_kses_post($heading) . '</h2>' : '')
+        . ($content !== '' ? '<p class="pkde-cta__line">' . wp_kses_post($content) . '</p>' : '')
+        . '</div>';
+
+    return;
+}
+
+// The `shape` layout: a rounded card in the brand or the accent colour (the Tone setting) with slanted shapes behind the text, a heading, a line of text and one button.
+if ($style === 'shape') {
+    $tone = in_array($attributes['tone'] ?? '', ['brand', 'accent'], true) ? $attributes['tone'] : 'brand';
+    echo '<div ' . get_block_wrapper_attributes(['class' => "pkde-block pkde-cta pkde-cta--shape pkde-cta--tone-{$tone}"]) . '><div class="pkde-cta__text">'
+        . ($heading !== '' ? '<h2 class="pkde-cta__title">' . wp_kses_post($heading) . '</h2>' : '')
+        . ($content !== '' ? '<p class="pkde-cta__line">' . wp_kses_post($content) . '</p>' : '')
+        . (($primary_text !== '' && $primary_url !== '') ? '<div class="pkde-actions"><a href="' . esc_url($primary_url) . '" class="pkde-cta__button no-underline">' . esc_html($primary_text) . '</a></div>' : '')
+        . '</div></div>';
+
+    return;
+}
+
 // The `picture` layout: a rounded card with a picture behind the text, under a tint of the section's colour: the heading, a line of text and one button, left aligned.
 if ($style === 'picture') {
     $picture = ($slot_id || $slot_url || ! empty($attributes['placeholder']))

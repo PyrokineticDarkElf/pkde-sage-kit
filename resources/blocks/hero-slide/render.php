@@ -30,6 +30,25 @@ $image_alt = $attributes['imageAlt'] ?? '';
 $image_id = (int) ($attributes['imageId'] ?? 0);
 $theme = sanitize_html_class($attributes['theme'] ?? '');
 
+$slide_layout = ($attributes['layout'] ?? 'overlay') === 'split' ? 'split' : 'overlay';
+$has_picture = $image_id || $image_url || ! empty($attributes['placeholder']);
+
+// The split layout: the picture on the left, a coloured panel on the right with the title, a category line, the text and one arrow button (a case study slide).
+if ($slide_layout === 'split') {
+    $category = trim((string) ($attributes['category'] ?? ''));
+    $picture = $has_picture ? \App\block_media($image_id, $image_url, $image_alt, 'large', ['class' => 'pkde-slide__img', 'loading' => 'lazy'], ! empty($attributes['placeholder'])) : '';
+    echo '<div ' . get_block_wrapper_attributes(['class' => trim('pkde-slide pkde-slide--split w-full flex-none ' . ($theme ? "theme-{$theme}" : ''))]) . '>'
+        . '<div class="pkde-slide__media">' . $picture . '</div>'
+        . '<div class="pkde-slide__panel">'
+        . ($heading ? '<' . $heading_level . ' class="pkde-slide__title">' . wp_kses_post($heading) . '</' . $heading_level . '>' : '')
+        . ($category !== '' ? '<p class="pkde-slide__meta">' . esc_html($category) . '</p>' : '')
+        . ($body ? '<p class="pkde-slide__text">' . wp_kses_post($body) . '</p>' : '')
+        . (($button_url !== '') ? '<a class="pkde-slide__go" href="' . esc_url($button_url) . '" aria-label="' . esc_attr($button_text !== '' ? $button_text : __('Read more', 'sage')) . '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="4" /><path d="M7.5 12h9M12.5 8l4 4-4 4" /></svg></a>' : '')
+        . '</div></div>';
+
+    return;
+}
+
 $wrapper_attributes = get_block_wrapper_attributes([
     'class' => trim('relative isolate flex min-h-[420px] w-full flex-none flex-col justify-end overflow-hidden pkde-section py-10 sm:py-14 lg:min-h-[480px] lg:py-16 ' . ($theme ? "theme-{$theme}" : '')),
 ]);
@@ -44,7 +63,12 @@ $slide_attributes += \App\next_hero_slide_number() === 1
     : ['loading' => 'lazy', 'fetchpriority' => 'low'];
 ?>
 <div <?php echo $wrapper_attributes; ?>>
-    <?php echo \App\block_image($image_id, $image_url, $image_alt, 'full', $slide_attributes); ?>
+    <?php
+    $slide_image = \App\block_image($image_id, $image_url, $image_alt, 'full', $slide_attributes);
+echo $slide_image !== '' || empty($attributes['placeholder'])
+    ? $slide_image
+    : '<span class="pkde-placeholder absolute inset-0 -z-20 h-full w-full" style="aspect-ratio:auto;border-radius:0" role="img" aria-label="' . esc_attr__('Picture placeholder: choose a picture', 'sage') . '"></span>';
+?>
     <div class="absolute inset-0 -z-10 bg-gradient-to-t from-neutral-950 via-neutral-950/55 to-neutral-950/10"></div>
 
     <div class="<?php echo esc_attr(\App\container_class('mx-auto w-full max-w-content px-[var(--page-gutter,1.5rem)]', 'sage/hero-slide')); ?>">

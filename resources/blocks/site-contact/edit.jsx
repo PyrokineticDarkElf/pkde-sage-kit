@@ -18,6 +18,7 @@ function Edit({ attributes, setAttributes }) {
           <ToggleControl label={__('Phone numbers', 'sage')} checked={attributes.showPhones} onChange={(value) => setAttributes({ showPhones: value })} />
           <ToggleControl label={__('Email addresses', 'sage')} checked={attributes.showEmails} onChange={(value) => setAttributes({ showEmails: value })} />
           <ToggleControl label={__('Addresses', 'sage')} checked={attributes.showAddresses} onChange={(value) => setAttributes({ showAddresses: value })} />
+          <ToggleControl label={__('Large, one under the other, centred', 'sage')} checked={attributes.stacked} onChange={(value) => setAttributes({ stacked: value })} />
           <ToggleControl label={__('In one centred row, with icons', 'sage')} checked={attributes.row} onChange={(value) => setAttributes({ row: value })} />
         </PanelBody>
         <PanelBody title={__('Site details', 'sage')} initialOpen={false}>

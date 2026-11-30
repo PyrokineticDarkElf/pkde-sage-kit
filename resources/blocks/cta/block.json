@@ -23,7 +23,9 @@
         "boxed",
         "link",
         "promo",
-        "picture"
+        "picture",
+        "notice",
+        "shape"
       ]
     },
     "theme": {
@@ -98,6 +100,28 @@
     },
     "badge": {
       "type": "string",
+      "default": ""
+    },
+    "icon": {
+      "type": "string",
+      "enum": [
+        "",
+        "star",
+        "info"
+      ],
+      "default": ""
+    },
+    "iconAbove": {
+      "type": "boolean",
+      "default": false
+    },
+    "tone": {
+      "type": "string",
+      "enum": [
+        "",
+        "brand",
+        "accent"
+      ],
       "default": ""
     }
   },

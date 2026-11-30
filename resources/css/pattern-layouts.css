@@ -157,7 +157,8 @@
 
 /* The full-width hero is a dark panel of its own (a picture under a dark gradient): inside a light Brand section its text and buttons keep the panel's own light-on-dark colours
    instead of taking the section's dark ones. A hero with a `theme` of its own is left to that theme. */
-.pkde-section.wp-block-sage-hero:not([class*="theme-"]) {
+.pkde-section.wp-block-sage-hero:not([class*="theme-"]),
+.pkde-section.wp-block-sage-hero-slide:not([class*="theme-"]) {
   --pkde-theme-background: var(--color-neutral-950);
   --pkde-theme-content: var(--color-white);
   --pkde-theme-highlight: var(--color-white);
@@ -465,20 +466,6 @@
 .pkde-accordion--bars details > div { margin: 0; padding: 1.25rem 1.5rem; background: var(--section-card-bg, #fff); color: var(--section-card-text, #1f2937); }
 .pkde-accordion--bars .columns-1 { border-top: 0; } /* no rule above the bars */
 
-/* A picture slot that is a background (a hero, a picture card, an overlay post card): a full-size landscape scene, so the empty slot is easy to tell from a flat colour. It fills the slot (slice). */
-.wp-block-sage-hero:not(.pkde-hero--split) .pkde-placeholder,
-.pkde-cta--picture .pkde-placeholder,
-.pkde-posts--overlay .pkde-card__media > :is(div, span) {
-  background-color: #cfd5db;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 900' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23e4e8ec'/%3E%3Cstop offset='1' stop-color='%23bcc3cb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1600' height='900' fill='url%28%23g%29'/%3E%3Ccircle cx='1180' cy='250' r='120' fill='%23f7f8fa'/%3E%3Cpath d='M0 900V640l250-250 230 200 310-330 330 340 190-160 290 260v200z' fill='%237a828c'/%3E%3Cpath d='M0 900V740l310-180 270 160 340-230 370 270 310-120v260z' fill='%234f5761'/%3E%3C/svg%3E");
-  background-size: cover;
-  background-position: center;
-}
-.wp-block-sage-hero:not(.pkde-hero--split) .pkde-placeholder::after,
-.pkde-cta--picture .pkde-placeholder::after,
-.pkde-posts--overlay .pkde-card__media > div > svg,
-.pkde-posts--overlay .pkde-card__media > div > span { display: none; }
-
 /* Recent Posts, row that scrolls: a carousel like the product and People rows (dots under it, drag or swipe). The first card starts at the content edge, three fill the content width,
    the last one stops at the content edge. Without script it scrolls sideways. Any card look (panel, overlay, label) sits in it. */
 .pkde-posts--rail { container-type: inline-size; }
@@ -497,14 +484,14 @@
   .pkde-posts--rail .pkde-posts__viewport > .grid > article { flex-basis: calc((100cqw - 2 * 2rem) / 3); }
 }
 
-/* Image Gallery, row that loops (logos): the pictures in a carousel that goes round (and can move by itself), running to the screen's edges like the other rows: the first card starts at the content
+/* Image Gallery, row that loops (logos): the pictures in a carousel that goes round (and can move by itself), running on to the screen's right edge: the first card starts at the content
    edge, the number of Columns fill the content width. Flush: no padding in the cards. */
 .pkde-gallery--row { container-type: inline-size; }
 .wp-block-sage-section:has(.pkde-gallery--row) { overflow-x: clip; }
 .pkde-gallery--row .pkde-gallery__viewport { overflow-x: auto; margin-right: calc((100cqw - 100vw) / 2); }
 .pkde-gallery--row [data-carousel-ready] .pkde-gallery__viewport {
   overflow: visible;
-  clip-path: inset(-2rem 0 -2rem calc((100cqw - 100vw) / 2));
+  clip-path: inset(-2rem 0 -2rem 0); /* cut at the row's own left edge: a card that goes round is moved to the far end there, and must not be seen moving */
   cursor: grab;
   touch-action: pan-y pinch-zoom;
 }
@@ -514,3 +501,213 @@
   .pkde-gallery--row .pkde-gallery__viewport > .grid > div { flex-basis: calc((100cqw + 1rem) / var(--pkde-gallery-cols, 4) - 1rem); }
 }
 .pkde-gallery--flush .grid > div { --pkde-logo-pad: 0px; }
+
+/* Feature grid, Portraits: a picture with a name and a role beneath, no box, in a grid that wraps (the Columns setting). The picture is a rounded square or a circle. */
+.pkde-features--portraits { --pkde-placeholder-ratio: 1; }
+.pkde-features--portraits .pkde-features__grid { gap: 2.5rem 1.5rem; }
+.pkde-features--portraits .pkde-feature { text-align: center; }
+.pkde-features--portraits .pkde-feature__media { margin-bottom: 1rem; }
+.pkde-features--portraits .pkde-feature__media :is(img, .pkde-placeholder) { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--pkde-feature-radius, 1rem); }
+.pkde-features--circle .pkde-feature__media :is(img, .pkde-placeholder) { border-radius: 50%; box-shadow: 0 0.75rem 1.5rem -0.75rem rgb(0 0 0 / 0.4); }
+.pkde-features--portraits .pkde-feature__title { margin: 0; font-size: 1.25rem; font-weight: 700; }
+.pkde-features--portraits .pkde-feature__text { margin: 0.25rem 0 0; opacity: 0.9; }
+.pkde-features--portraits .pkde-features__head, .pkde-features--pictures .pkde-features__head, .pkde-features--range .pkde-features__head { text-align: center; margin-inline: auto; }
+
+/* Feature grid, Picture tiles: a picture with its label, a coloured panel and the text over it on hover. Label bar: the name in a bar along the bottom (the text shows on hover);
+   Label centre: the name in the middle under a tint (the tile turns to the accent on hover). The tile is one link when the item has an address (the heading is the link). */
+.pkde-features--pictures .pkde-features__grid { gap: 1.5rem; }
+.pkde-features--pictures .pkde-feature { position: relative; display: grid; overflow: hidden; border-radius: var(--pkde-feature-radius, 1rem); isolation: isolate; text-align: left; }
+.pkde-features--pictures .pkde-feature > * { grid-area: 1 / 1; min-width: 0; }
+.pkde-features--pictures .pkde-feature__media { margin: 0; }
+.pkde-features--pictures .pkde-feature__media :is(img, .pkde-placeholder) { display: block; width: 100%; height: 100%; aspect-ratio: var(--pkde-pic-ratio, 4 / 3); object-fit: cover; border-radius: 0; }
+.pkde-features--pictures.pkde-features--label-centre { --pkde-pic-ratio: 1 / 1; }
+.pkde-features--pictures .pkde-feature::before { content: ""; grid-area: 1 / 1; z-index: 1; background: transparent; pointer-events: none; }
+.pkde-features--pictures.pkde-features--label-centre .pkde-feature::before { background: color-mix(in srgb, var(--section-card-heading, #1f2937) 55%, transparent); }
+.pkde-features--pictures .pkde-feature::after { content: ""; grid-area: 1 / 1; z-index: 2; background: color-mix(in srgb, var(--section-accent, #b3123a) 88%, transparent); opacity: 0; pointer-events: none; }
+.pkde-features--pictures .pkde-feature__title { z-index: 3; margin: 0; font-size: clamp(1.25rem, 2vw, 1.75rem); font-weight: 700; line-height: 1.15; color: var(--section-card-bg, #fff); }
+.pkde-features--pictures .pkde-feature__title a { color: inherit; text-decoration: none; }
+.pkde-features--pictures .pkde-feature__title a::after { content: ""; position: absolute; inset: 0; z-index: 4; }
+.pkde-features--label-bar .pkde-feature__title { align-self: end; padding: 1rem 1.5rem; background: color-mix(in srgb, var(--section-card-heading, #1f2937) 88%, transparent); }
+.pkde-features--label-centre .pkde-feature__title { align-self: center; justify-self: center; padding: 1rem; text-align: center; }
+.pkde-features--pictures .pkde-feature__text { z-index: 3; align-self: start; margin: 0; padding: 1.5rem 1.5rem 4.5rem; color: var(--section-bg, #fff); opacity: 0; } /* on the accent panel: the text takes the section's own colour, the pair that already sits on the accent (badges, buttons) */
+.pkde-features--pictures .pkde-feature:is(:hover, :focus-within) .pkde-feature__title { color: var(--section-bg, #fff); }
+.pkde-features--label-centre .pkde-feature__text { display: none; }
+.pkde-features--pictures .pkde-feature::after, .pkde-features--pictures .pkde-feature__text { transition: opacity var(--pkde-motion-base, 250ms) var(--pkde-ease-out, ease-out); }
+.pkde-features--pictures .pkde-feature:is(:hover, :focus-within)::after { opacity: 1; }
+.pkde-features--pictures .pkde-feature:is(:hover, :focus-within) .pkde-feature__text { opacity: 1; }
+.pkde-features--label-bar .pkde-feature:is(:hover, :focus-within) .pkde-feature__title { background: transparent; }
+@media (prefers-reduced-motion: reduce) { .pkde-features--pictures .pkde-feature::after, .pkde-features--pictures .pkde-feature__text { transition: none; } }
+
+/* Feature grid, Range: pictures with a title, a line of text and a small arrow link, in a carousel; the arrows sit beside the row (in the page's side margins), no dots by default */
+.pkde-features--range { container-type: inline-size; position: relative; }
+.wp-block-sage-section:has(.pkde-features--range) { overflow-x: clip; }
+.pkde-features--range .pkde-features__carousel { position: relative; }
+.pkde-features--range .pkde-features__grid { --pkde-range-gap: var(--pkde-features-gap, 2rem); --pkde-range-card: min(80cqw, 18rem); display: block; overflow-x: auto; }
+.pkde-features--range [data-carousel-ready].pkde-features__grid, .pkde-features--range [data-carousel-ready] .pkde-features__grid { overflow: hidden; cursor: grab; touch-action: pan-y pinch-zoom; }
+.pkde-features--range .pkde-features__track { display: flex; gap: var(--pkde-range-gap); }
+@container (min-width: 40rem) { .pkde-features--range .pkde-features__grid { --pkde-range-card: calc((100cqw - var(--pkde-range-gap)) / 2); } }
+@container (min-width: 60rem) { .pkde-features--range .pkde-features__grid { --pkde-range-card: calc((100cqw - (var(--pkde-features-cols, 4) - 1) * var(--pkde-range-gap)) / var(--pkde-features-cols, 4)); } }
+.pkde-features--range .pkde-feature { flex: 0 0 var(--pkde-range-card); text-align: left; }
+.pkde-features--range .pkde-feature__media { margin: 0 0 1.25rem; }
+.pkde-features--range .pkde-feature__media :is(img, .pkde-placeholder) { display: block; width: 100%; aspect-ratio: 5 / 4; object-fit: cover; border-radius: 0; }
+.pkde-features--range .pkde-feature__title { margin: 0 0 0.5rem; font-size: 1.375rem; font-weight: 700; color: var(--section-heading, inherit); }
+.pkde-features--range .pkde-feature__text { margin: 0 0 1rem; }
+.pkde-features--range .pkde-feature__link { display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 2px solid currentColor; border-radius: 0.5rem; font-size: 0; color: var(--section-link, currentColor); text-decoration: none; }
+.pkde-features--range .pkde-feature__link::before { content: ""; width: 1.4rem; height: 1.4rem; background: currentColor; mask: var(--pkde-arrow-right) center / contain no-repeat; }
+.pkde-features--range .pkde-features__controls { position: absolute; inset: 0; margin: 0; padding: 0; pointer-events: none; display: block; }
+.pkde-features--range .pkde-features__arrow { position: absolute; top: 28%; width: 2rem; height: 2rem; padding: 0; border: 2px solid currentColor; border-radius: 0.4rem; background: transparent; color: var(--section-link, currentColor); font-size: 0; pointer-events: auto; }
+.pkde-features--range .pkde-features__arrow::before { content: ""; position: absolute; inset: 0.3rem; background: currentColor; mask: var(--pkde-arrow-right) center / contain no-repeat; }
+.pkde-features--range [data-carousel-prev] { left: -3.25rem; }
+.pkde-features--range [data-carousel-prev]::before { transform: scaleX(-1); }
+.pkde-features--range [data-carousel-next] { right: -3.25rem; }
+@container (max-width: 66rem) { .pkde-features--range [data-carousel-prev] { left: 0; } .pkde-features--range [data-carousel-next] { right: 0; } }
+:root { --pkde-arrow-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h16M13 5l7 7-7 7'/%3E%3C/svg%3E"); }
+
+/* Hero slider: rounded corners, and the arrows beside the slider (small outlined squares) instead of over the picture */
+.pkde-slider--rounded [data-carousel-viewport] { border-radius: var(--pkde-radius-xl, 1.5rem); }
+.pkde-slider--outside { margin-inline: 3.25rem; }
+.pkde-slider--outside [data-carousel-prev], .pkde-slider--outside [data-carousel-next] { width: 2rem; height: 2rem; border: 2px solid currentColor; border-radius: 0.4rem; background: transparent; box-shadow: none; color: var(--section-link, currentColor); font-size: 0; }
+.pkde-slider--outside [data-carousel-prev] { left: -3.25rem; }
+.pkde-slider--outside [data-carousel-next] { right: -3.25rem; }
+.pkde-slider--outside [data-carousel-prev] svg, .pkde-slider--outside [data-carousel-next] svg { display: none; }
+.pkde-slider--outside [data-carousel-prev]::before, .pkde-slider--outside [data-carousel-next]::before { content: ""; position: absolute; inset: 0.3rem; background: currentColor; mask: var(--pkde-arrow-right) center / contain no-repeat; }
+.pkde-slider--outside [data-carousel-prev]::before { transform: scaleX(-1); }
+
+/* Hero slide, split: the picture on the left, a coloured panel on the right with the title, a category line, the text and one small arrow button */
+.pkde-slide--split { display: grid; grid-template-columns: 1fr; min-height: 22rem; }
+@media (min-width: 48rem) { .pkde-slide--split { grid-template-columns: 1fr 1fr; min-height: 28rem; } }
+.pkde-slide--split .pkde-slide__media { position: relative; min-height: 14rem; }
+.pkde-slide--split .pkde-slide__media :is(img, .pkde-placeholder) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; border-radius: 0; }
+.pkde-slide--split .pkde-slide__panel { display: flex; flex-direction: column; justify-content: flex-start; gap: 0.5rem; padding: clamp(1.5rem, 4vw, 3rem); background: var(--section-button-bg, #1f2937); color: var(--section-button-text, #fff); }
+.pkde-slide--split .pkde-slide__title { margin: 0; font-size: clamp(1.5rem, 3vw, 2.25rem); font-weight: 800; line-height: 1.1; color: inherit; }
+.pkde-slide--split .pkde-slide__meta { margin: 0 0 1.25rem; font-size: 0.9375rem; text-decoration: underline; text-underline-offset: 3px; }
+.pkde-slide--split .pkde-slide__text { margin: 0; max-width: 40rem; }
+.pkde-slide--split .pkde-slide__go { margin-top: auto; width: 3.25rem; height: 3.25rem; color: inherit; }
+.pkde-slide--split .pkde-slide__go svg { width: 100%; height: 100%; }
+
+/* CTA, Notice: a slim centred band: an icon beside (or above) the heading, and one line of text underneath. Alone in a Section it makes a slim band. */
+.wp-block-sage-section:has(> .pkde-cta--notice:only-child) { padding-block: var(--pkde-cta-notice-padding, 1.5rem); }
+.pkde-cta--notice { display: grid; justify-items: center; gap: 0.25rem 0.75rem; grid-auto-flow: row; text-align: center; }
+.pkde-cta--notice:not(.pkde-cta--icon-above) { grid-template-columns: auto auto; justify-content: center; }
+.pkde-cta--notice:not(.pkde-cta--icon-above) .pkde-cta__line { grid-column: 1 / -1; }
+.pkde-cta--notice .pkde-cta__badge-icon { display: inline-grid; width: 1.75rem; height: 1.75rem; color: var(--section-accent, currentColor); }
+.pkde-cta--icon-above .pkde-cta__badge-icon { width: 3.25rem; height: 3.25rem; margin-bottom: 0.5rem; color: var(--section-heading, currentColor); }
+.pkde-cta--notice .pkde-cta__badge-icon svg { width: 100%; height: 100%; }
+.pkde-cta--notice .pkde-cta__title { margin: 0; font-size: clamp(1.125rem, 2vw, 1.375rem); font-weight: 700; }
+.pkde-cta--icon-above .pkde-cta__title { font-size: clamp(1.25rem, 2.5vw, 1.75rem); font-weight: 500; }
+.pkde-cta--notice .pkde-cta__line { margin: 0; }
+
+/* CTA, Shape card: a rounded card in the brand or the accent colour with two slanted shapes behind the text; the button takes the other colour. Portrait in a narrow column, wide alone. */
+.pkde-cta--shape { position: relative; isolation: isolate; overflow: hidden; border-radius: var(--pkde-radius-lg, 1rem); padding: clamp(1.5rem, 4vw, 3rem); color: #fff; }
+.pkde-cta--tone-brand { --pkde-shape-bg: var(--color-brand-exact, #1f2937); --pkde-shape-btn: var(--color-accent-exact, #b3123a); }
+.pkde-cta--tone-accent { --pkde-shape-bg: var(--color-accent-exact, #b3123a); --pkde-shape-btn: var(--color-brand-exact, #1f2937); }
+.pkde-cta--shape { background: var(--pkde-shape-bg); }
+.pkde-cta--shape::before, .pkde-cta--shape::after { content: ""; position: absolute; z-index: -1; background: rgb(255 255 255 / 0.14); pointer-events: none; }
+.pkde-cta--shape::before { top: -10%; right: -8%; width: 55%; height: 75%; clip-path: polygon(45% 0, 100% 0, 100% 38%, 0 100%, 0 45%); }
+.pkde-cta--shape::after { bottom: -12%; right: 4%; width: 48%; height: 60%; clip-path: polygon(100% 0, 100% 60%, 30% 100%, 0 100%, 0 65%); }
+.pkde-cta--shape .pkde-cta__text { padding: 0; max-width: 36rem; }
+.pkde-cta--shape.pkde-cta--shape.pkde-cta--shape :is(.pkde-cta__title, .pkde-cta__line) { color: #fff; }
+.pkde-cta--shape .pkde-cta__title { font-size: clamp(1.5rem, 3vw, 2.25rem); font-weight: 800; }
+.pkde-cta--shape .pkde-cta__line { font-size: 1.0625rem; line-height: 1.7; }
+.pkde-cta--shape .pkde-cta__button { display: inline-block; padding: 1rem 2rem; border-radius: 0.5rem; background: var(--pkde-shape-btn); color: #fff; font-weight: 800; letter-spacing: 0.02em; text-transform: uppercase; text-decoration: none; }
+.pkde-cta--shape .pkde-cta__button:hover { filter: brightness(1.08); }
+
+/* Text and image, picture corners: soft (rounded with a soft shadow) or a circle; and an accent word in a heading: <span class="pkde-accent"> */
+.pkde-tai--shape-soft .pkde-tai__media :is(img, .pkde-placeholder) { border-radius: var(--pkde-radius-lg, 1rem); box-shadow: 0 1rem 2rem -1rem rgb(0 0 0 / 0.4); }
+.pkde-tai--shape-circle .pkde-tai__media :is(img, .pkde-placeholder) { aspect-ratio: 1; width: 100%; border-radius: 50%; object-fit: cover; box-shadow: 0 1rem 2rem -1rem rgb(0 0 0 / 0.4); }
+.pkde-accent { color: var(--section-accent, currentColor); }
+
+/* Image Gallery, strip: no space between the pictures, square corners */
+.pkde-gallery--gapless .grid { gap: 0; }
+.pkde-gallery--gapless .grid > div { border-radius: 0; }
+.pkde-gallery--gapless .grid > div :is(img, .pkde-placeholder) { border-radius: 0; }
+
+/* Contact details, stacked: large, one under the other, centred (a help band) */
+.pkde-site-contact--stacked .pkde-site-contact__list { justify-items: center; gap: 0.5rem; font-size: clamp(1.75rem, 4.5vw, 3rem); font-weight: 800; line-height: 1.15; text-align: center; }
+.pkde-site-contact--stacked a { color: inherit; text-decoration: none; }
+
+/* Product Loop, Detailed card look: a framed card (an inner border), the SKU pill, the name, the price and an empty-or-filled row of five stars, a full-width button */
+.pkde-products--detailed.pkde-products--detailed.pkde-products--detailed.pkde-products--detailed.pkde-products--detailed .woocommerce ul.products > li.product {
+  position: relative;
+  padding: 1.5rem;
+  border: 0;
+  border-radius: var(--pkde-radius-md, 0.5rem);
+  background: var(--section-card-bg, #fff);
+  box-shadow: 0 0.5rem 1.25rem -0.5rem rgb(0 0 0 / 0.3);
+}
+.pkde-products--detailed .woocommerce ul.products > li.product::before { content: ""; position: absolute; inset: 0.45rem; border: 2px solid color-mix(in srgb, currentColor 10%, transparent); border-radius: calc(var(--pkde-radius-md, 0.5rem) - 0.1rem); pointer-events: none; }
+.pkde-products--detailed .pkde-product-card__media { border-radius: 0; background: transparent; }
+.pkde-products--detailed .pkde-product-card__title { font-size: 1.125rem; font-weight: 500; }
+.pkde-products--detailed .pkde-product-card__title a { color: var(--section-card-text, inherit); }
+.pkde-products--detailed .pkde-product-card__body > div.text-sm { font-size: 1rem; font-weight: 800; opacity: 1; color: var(--section-card-accent, var(--section-card-heading, inherit)); }
+.pkde-products--detailed .pkde-product-card__body > div.text-sm .woocommerce-price-suffix { font-weight: 400; color: var(--section-card-text, inherit); font-size: 0.8125rem; }
+.pkde-product-card__stars { display: flex; gap: 0.15rem; margin: 0.25rem 0 0.5rem; font-size: 1.5rem; line-height: 1; color: color-mix(in srgb, currentColor 14%, transparent); }
+.pkde-product-card__stars .is-on { color: #f5b301; }
+.pkde-products--detailed .pkde-product-actions :is(a.button, button.button) { display: block; width: 100%; padding: 0.75rem 1rem; border-radius: 0.4rem; background: var(--section-button-bg, #1f2937); color: var(--section-button-text, #fff); text-align: center; font-weight: 800; }
+
+/* Product Loop, Framed card look: a thick light frame, the picture to its edges with the New badge at its left corner and the star at its right, the name in the accent colour, a full-width square button */
+.pkde-products--framed.pkde-products--framed.pkde-products--framed.pkde-products--framed.pkde-products--framed .woocommerce ul.products > li.product {
+  padding: 1.25rem;
+  border: 6px solid color-mix(in srgb, currentColor 8%, transparent);
+  border-radius: 0;
+  background: var(--section-card-bg, #fff);
+  box-shadow: none;
+}
+.pkde-products--framed .pkde-product-card__media { overflow: visible; border-radius: 0; background: transparent; }
+.pkde-products--framed .pkde-product-card__media > a > * { border-radius: 0; }
+.pkde-products--framed .pkde-badge { top: 0; border-radius: 0; padding: 0.6rem 0.9rem; font-size: 0.9375rem; font-weight: 800; text-transform: none; letter-spacing: 0; }
+.pkde-products--framed .pkde-badge--new { left: 0; right: auto; background: var(--section-accent, #1f7a4d); color: var(--section-bg, #fff); }
+.pkde-products--framed .pkde-badge--star { position: absolute; top: 0; right: 0; display: inline-flex; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem; padding: 0; background: var(--section-card-heading, #292524); color: var(--section-accent, #f59e0b); }
+.pkde-products--framed .pkde-badge--star svg { width: 1.25rem; height: 1.25rem; fill: currentColor; }
+.pkde-products--framed .pkde-product-card__title a { color: var(--section-card-accent, var(--section-card-heading, inherit)); font-weight: 800; } /* the card's own accent: it is the colour that sits on the card */
+.pkde-products--framed .pkde-product-card__body > div.text-sm { font-size: 1.5rem; font-weight: 800; opacity: 1; color: var(--section-card-heading, inherit); }
+.pkde-products--framed .pkde-product-actions :is(a.button, button.button) { display: block; width: 100%; padding: 0.9rem 1rem; border-radius: 0; background: var(--section-accent, #1f7a4d); color: var(--section-bg, #fff); text-align: center; font-size: 1.125rem; font-weight: 800; }
+
+/* Recent Posts, Article look: a grey card; the picture on top with the New badge hanging from its top edge; the author's initial and name, the date and the category, the title, a Read now pill */
+.pkde-posts--article.pkde-posts--article.pkde-posts--article.pkde-posts--article.pkde-posts--article .grid > article {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--pkde-radius-xl, 1.5rem);
+  background: var(--section-card-bg, #f0f0f0);
+  color: var(--section-card-text, inherit);
+}
+.pkde-posts--article .grid > article > a.absolute { display: none; }
+.pkde-posts--article .grid > article > div.absolute { top: 0; right: 1.5rem; left: auto; }
+.pkde-posts--article .grid > article > div.absolute > span:not(:last-child) { display: none; }
+.pkde-posts--article .grid > article > div.absolute > span { border-radius: 0 0 0.5rem 0.5rem; padding: 0.6rem 1.1rem; font-size: 1rem; font-weight: 700; background: var(--section-accent, #16a34a); color: var(--section-bg, #fff); }
+.pkde-posts--article .grid > article .pkde-card__media { border-radius: 0; }
+.pkde-posts--article .grid > article .pkde-card__media :is(div, img, .pkde-placeholder) { aspect-ratio: 3 / 2; border-radius: 0; }
+.pkde-posts--article .grid > article .pkde-card__body { flex: 1; padding: 1.5rem; display: flex; flex-direction: column; gap: 0.75rem; }
+.pkde-posts--article .grid > article header { display: flex; flex-direction: column; gap: 0.75rem; }
+.pkde-posts--article .grid > article .pkde-meta { order: -1; display: grid; grid-template-columns: auto 1fr; grid-template-areas: "avatar name" "avatar line"; column-gap: 0.9rem; align-items: center; color: inherit; }
+.pkde-posts--article .grid > article .pkde-meta :is(.pkde-meta__sep, .pkde-meta__by, time:not(.pkde-meta__line time)) { display: none; }
+.pkde-posts--article .grid > article .pkde-meta > time { display: none; }
+.pkde-posts--article .grid > article .pkde-meta > :is(a.p-author, span.p-author) { grid-area: name; font-size: 1.125rem; font-weight: 700; color: var(--section-card-heading, inherit); text-decoration: none; }
+.pkde-posts--article .grid > article .pkde-avatar { grid-area: avatar; display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 50%; background: var(--section-card-heading, #374151); color: var(--section-card-bg, #fff); font-weight: 700; }
+.pkde-posts--article .grid > article .pkde-meta__line { grid-area: line; display: inline; font-size: 0.9375rem; }
+.pkde-posts--article .grid > article .pkde-meta__line a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.pkde-posts--article .grid > article .entry-title { font-size: clamp(1.375rem, 2vw, 1.75rem); font-weight: 800; line-height: 1.2; }
+.pkde-posts--article .grid > article .entry-title a { color: var(--section-card-heading, inherit); text-decoration: none; }
+.pkde-posts--article .grid > article .entry-summary { display: none; }
+.pkde-posts--article.pkde-posts--article.pkde-posts--article .grid > article .pkde-card__more { align-self: flex-start; margin-top: auto; padding: 0.75rem 1.75rem; border-radius: 999px; background: var(--section-button-bg, #2563eb); color: var(--section-button-text, #fff); font-weight: 700; text-decoration: none; box-shadow: 0 0.5rem 1rem -0.5rem rgb(0 0 0 / 0.4); }
+.pkde-posts--article .grid > article .pkde-card__more > span[aria-hidden] { display: none; }
+.pkde-meta__line { display: none; }
+
+/* Recent Posts, Rows: a small rounded picture beside the title and a Read more link, one row under another */
+.pkde-posts--thumbs.pkde-posts--thumbs .grid { grid-template-columns: 1fr; gap: 2rem; }
+.pkde-posts--thumbs .grid > article { display: grid; grid-template-columns: minmax(7rem, 11rem) minmax(0, 1fr); gap: 1.5rem; align-items: center; }
+.pkde-posts--thumbs .grid > article > :is(a.absolute, div.absolute) { display: none; }
+.pkde-posts--thumbs .grid > article .pkde-card__media { border-radius: var(--pkde-radius-lg, 1rem); box-shadow: 0 0.75rem 1.25rem -0.75rem rgb(0 0 0 / 0.45); }
+.pkde-posts--thumbs .grid > article .pkde-card__media :is(div, img, .pkde-placeholder) { aspect-ratio: 5 / 4; }
+.pkde-posts--thumbs .grid > article .pkde-card__body { padding: 0; gap: 0.5rem; }
+.pkde-posts--thumbs .grid > article :is(.pkde-meta, .entry-summary) { display: none; }
+.pkde-posts--thumbs .grid > article .entry-title { font-size: clamp(1.25rem, 2vw, 1.5rem); font-weight: 800; line-height: 1.2; }
+.pkde-posts--thumbs .grid > article .pkde-card__more { align-self: flex-start; padding: 0; text-decoration: underline; text-underline-offset: 4px; }
+.pkde-posts--thumbs .grid > article .pkde-card__more > span[aria-hidden] { display: none; }
+
+/* Feature grid, Link as a button: each item's link is a button in the section's button colours (and the link under the items takes the kit's button) */
+.pkde-features--link-button .pkde-feature__link.pkde-feature__link.pkde-feature__link { display: inline-block; margin-top: 1rem; padding: 0.75rem 1.75rem; border-radius: 0.5rem; background: var(--section-button-bg, #1f2937); color: var(--section-button-text, #fff); font-weight: 800; letter-spacing: 0.02em; text-transform: uppercase; text-decoration: none; }
+.pkde-features--link-button.pkde-features--centered .pkde-feature { text-align: center; }
+.pkde-features--link-button .pkde-feature__media img, .pkde-features--link-button .pkde-feature__media .pkde-placeholder { border-radius: var(--pkde-radius-lg, 1rem); }

@@ -68,7 +68,8 @@
         "panel",
         "overlay",
         "label",
-        "rail"
+        "rail",
+        "thumbs"
       ],
       "default": "cards"
     },
@@ -87,6 +88,7 @@
         "panel",
         "overlay",
         "label",
+        "article",
         "plain"
       ],
       "default": ""

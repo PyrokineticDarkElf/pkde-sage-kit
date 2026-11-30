@@ -80,6 +80,15 @@
       "type": "string",
       "default": "",
       "__experimentalRole": "content"
+    },
+    "imageShape": {
+      "type": "string",
+      "enum": [
+        "",
+        "circle",
+        "soft"
+      ],
+      "default": ""
     }
   },
   "supports": {

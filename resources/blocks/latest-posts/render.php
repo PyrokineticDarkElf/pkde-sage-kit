@@ -79,12 +79,13 @@ if ($source === 'manual') {
 
 $theme = sanitize_html_class($attributes['theme'] ?? '');
 $card_style = \App\pkde_sanitize_card_style($attributes['cardStyle'] ?? 'white');
-$posts_layout = in_array($attributes['layout'] ?? 'cards', ['cards', 'feature', 'list', 'panel', 'overlay', 'label', 'rail'], true) ? $attributes['layout'] : 'cards';
+$posts_layout = in_array($attributes['layout'] ?? 'cards', ['cards', 'feature', 'list', 'panel', 'overlay', 'label', 'rail', 'thumbs'], true) ? $attributes['layout'] : 'cards';
 // How the posts are arranged (cards in a grid, a row that scrolls, one large post beside a list, a dated list) and, for the grid and the row, which card look they take (panel, overlay,
 // label). The older layout values panel, overlay and label still work: they mean the grid with that look.
-$arrangement = in_array($posts_layout, ['feature', 'list', 'rail'], true) ? $posts_layout : 'cards';
+$arrangement = in_array($posts_layout, ['feature', 'list', 'rail', 'thumbs'], true) ? $posts_layout : 'cards';
+$post_looks = ['panel', 'overlay', 'label', 'article'];
 $look = in_array($arrangement, ['cards', 'rail'], true)
-    ? \App\card_look_for('latest-posts', in_array($posts_layout, ['panel', 'overlay', 'label'], true) && ! in_array($attributes['cardLook'] ?? '', ['panel', 'overlay', 'label', 'plain'], true) ? $posts_layout : (string) ($attributes['cardLook'] ?? ''), ['panel', 'overlay', 'label'])
+    ? \App\card_look_for('latest-posts', in_array($posts_layout, $post_looks, true) && ! in_array($attributes['cardLook'] ?? '', array_merge($post_looks, ['plain']), true) ? $posts_layout : (string) ($attributes['cardLook'] ?? ''), $post_looks)
     : '';
 // A look puts "View all" under the grid, centred, instead of beside the heading
 $view_all_under = $look !== '' && ! empty($view_all_url) && $source !== 'manual';

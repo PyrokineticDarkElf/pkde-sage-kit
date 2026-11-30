@@ -1,6 +1,6 @@
 import { registerBlockType } from '@wordpress/blocks';
 import { useBlockProps, RichText, InspectorControls, MediaUpload, MediaUploadCheck } from '@wordpress/block-editor';
-import { PanelBody, SelectControl, TextControl, Button } from '@wordpress/components';
+import { PanelBody, SelectControl, TextControl, ToggleControl, Button } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 
 import metadata from './block.json';
@@ -13,6 +13,8 @@ const STYLE_OPTIONS = [
   { label: __('Link (one bold link with a circled arrow)', 'sage'), value: 'link' },
   { label: __('Promo (badge, title, button and a small picture in one row)', 'sage'), value: 'promo' },
   { label: __('Picture card (a picture behind the text, under a tint)', 'sage'), value: 'picture' },
+  { label: __('Notice (a slim centred band: an icon, a heading and a line)', 'sage'), value: 'notice' },
+  { label: __('Shape card (a coloured card with slanted shapes, a heading, text and a button)', 'sage'), value: 'shape' },
 ];
 
 const BUTTON_STYLE_OPTIONS = [
@@ -38,6 +40,9 @@ function Edit({ attributes, setAttributes }) {
     imageId,
     imageAlt,
     badge,
+    icon,
+    iconAbove,
+    tone,
   } = attributes;
 
   const isBanner = style === 'banner';
@@ -62,6 +67,9 @@ function Edit({ attributes, setAttributes }) {
             onChange={(value) => setAttributes({ style: value })}
           />
           {style === 'promo' && <TextControl label={__('Badge', 'sage')} value={badge || ''} onChange={(value) => setAttributes({ badge: value })} />}
+          {style === 'notice' && <SelectControl label={__('Icon', 'sage')} value={icon || ''} options={[{ value: '', label: __('None', 'sage') }, { value: 'star', label: __('Star', 'sage') }, { value: 'info', label: __('Information', 'sage') }]} onChange={(value) => setAttributes({ icon: value })} />}
+          {style === 'notice' && <ToggleControl label={__('Icon above the heading', 'sage')} checked={!!iconAbove} onChange={(value) => setAttributes({ iconAbove: value })} />}
+          {style === 'shape' && <SelectControl label={__('Tone', 'sage')} value={tone || 'brand'} options={[{ value: 'brand', label: __('Brand colour', 'sage') }, { value: 'accent', label: __('Accent colour', 'sage') }]} onChange={(value) => setAttributes({ tone: value })} />}
         </PanelBody>
         <PanelBody title={__('Logo or picture (optional)', 'sage')} initialOpen={false}>
           <MediaUploadCheck>

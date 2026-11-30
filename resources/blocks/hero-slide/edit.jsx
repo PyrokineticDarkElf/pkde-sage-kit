@@ -19,7 +19,7 @@ const HEADING_LEVEL_OPTIONS = [
 ];
 
 function Edit({ attributes, setAttributes }) {
-  const { heading, headingLevel, content, buttonText, buttonUrl, imageUrl, imageId, imageAlt, theme } = attributes;
+  const { heading, headingLevel, content, buttonText, buttonUrl, imageUrl, imageId, imageAlt, theme, layout, category } = attributes;
 
   const blockProps = useBlockProps({
     className: [
@@ -31,6 +31,15 @@ function Edit({ attributes, setAttributes }) {
   return (
     <>
       <InspectorControls>
+        <PanelBody title={__('Layout', 'sage')}>
+          <SelectControl
+            label={__('Slide layout', 'sage')}
+            value={layout || 'overlay'}
+            options={[{ value: 'overlay', label: __('Picture behind the text', 'sage') }, { value: 'split', label: __('Picture beside a coloured panel (a case study)', 'sage') }]}
+            onChange={(value) => setAttributes({ layout: value })}
+          />
+          {layout === 'split' && <TextControl label={__('Category line', 'sage')} value={category || ''} onChange={(value) => setAttributes({ category: value })} />}
+        </PanelBody>
         <PanelBody title={__('Heading', 'sage')}>
           <SelectControl
             label={__('Heading level', 'sage')}

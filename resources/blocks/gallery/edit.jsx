@@ -45,6 +45,7 @@ function Edit({ attributes, setAttributes }) {
           <ToggleControl label={__('A row that goes round (a loop)', 'sage')} help={__('The pictures run on to the edges of the screen and go round; drag or swipe.', 'sage')} checked={!!attributes.row} onChange={(value) => setAttributes({ row: value })} />
           {attributes.row && <ToggleControl label={__('Move by itself (it stops under the pointer, and for visitors who prefer less motion)', 'sage')} checked={!!attributes.autoplay} onChange={(value) => setAttributes({ autoplay: value })} />}
           <ToggleControl label={__('No padding in the cards', 'sage')} checked={!!attributes.flush} onChange={(value) => setAttributes({ flush: value })} />
+          <ToggleControl label={__('No space between the pictures, square corners (a strip)', 'sage')} checked={!!attributes.gapless} onChange={(value) => setAttributes({ gapless: value })} />
         </PanelBody>
         <PanelBody title={__('Heading', 'sage')} initialOpen={false}>
           <ToggleControl label={__('Centre the heading and text', 'sage')} checked={!!attributes.centered} onChange={(value) => setAttributes({ centered: value })} />

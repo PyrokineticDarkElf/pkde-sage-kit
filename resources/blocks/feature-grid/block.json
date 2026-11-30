@@ -43,7 +43,10 @@
         "cards",
         "steps",
         "stats",
-        "people"
+        "people",
+        "portraits",
+        "pictures",
+        "range"
       ]
     },
     "centered": {
@@ -106,6 +109,30 @@
     "showArrows": {
       "type": "boolean",
       "default": false
+    },
+    "shape": {
+      "type": "string",
+      "enum": [
+        "square",
+        "circle"
+      ],
+      "default": "square"
+    },
+    "labelStyle": {
+      "type": "string",
+      "enum": [
+        "bar",
+        "centre"
+      ],
+      "default": "bar"
+    },
+    "linkStyle": {
+      "type": "string",
+      "enum": [
+        "link",
+        "button"
+      ],
+      "default": "link"
     }
   },
   "supports": {

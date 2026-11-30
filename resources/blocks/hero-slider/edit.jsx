@@ -13,13 +13,15 @@ const TEMPLATE = [
 ];
 
 function Edit({ attributes, setAttributes }) {
-  const { showArrows, showDots, loop, autoplay, autoplayDelay } = attributes;
+  const { showArrows, showDots, loop, autoplay, autoplayDelay, rounded, outsideArrows } = attributes;
   const blockProps = useBlockProps({ className: 'relative' });
 
   return (
     <>
       <InspectorControls>
         <PanelBody title={__('Navigation', 'sage')}>
+          <ToggleControl label={__('Rounded corners', 'sage')} checked={!!rounded} onChange={(value) => setAttributes({ rounded: value })} />
+          <ToggleControl label={__('Arrows beside the slider, not over it', 'sage')} checked={!!outsideArrows} onChange={(value) => setAttributes({ outsideArrows: value })} />
           <ToggleControl
             label={__('Show arrows', 'sage')}
             checked={showArrows}
