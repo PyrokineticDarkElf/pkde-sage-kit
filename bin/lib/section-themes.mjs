@@ -14,6 +14,7 @@
  * `muted` an object { "color": <reference>, "opacity": 70 }. Bare `white` and `black` are the palette's own white and black exacts.
  */
 import { wcagContrast, toRgb, toOklch, shade, steps } from './color-math.mjs';
+import { createScheme } from './scheme.mjs';
 import { resolveButtonsFor, BUTTON_CONTEXTS, TYPE_CASES, TYPE_SIZES, TYPE_FONTS } from './buttons.mjs';
 
 // Optional roles: written to the CSS only where a theme declares them, so a palette without them generates exactly what it did before.
@@ -93,10 +94,10 @@ function normalise(spec) {
 
 /**
  * @param {Array} colors the palette
- * @param {{ buttons?: object|null, pairing?: 'accent'|'harmony', pairs?: Record<string,string[]>, avoid?: Record<string,string[]> }} [options] `pairs` and `avoid` (palette settings, any mode): for a section of a colour, the partner colours to try first and the ones never to use. `pairing`: 'accent' (the default) tries the palette's accent colour first, then brand, then the rest, wherever it reaches the contrast; 'harmony' orders them by how well each goes with a COLOURED section (see pairingOrder); a neutral background keeps the accent-first order. `buttons`: `buttons`: the resolved `buttons` declaration (bin/lib/buttons.mjs); with it the button roles of every section and card are OUTPUTS of one declaration
+ * @param {{ buttons?: object|null, pairing?: 'accent'|'harmony'|'60-30-10', ink?: { dark?: string, light?: string }, pairs?: Record<string,string[]>, avoid?: Record<string,string[]> }} [options] `pairs` and `avoid` (palette settings, any mode): for a section of a colour, the partner colours to try first and the ones never to use. `pairing`: 'accent' (the default) tries the palette's accent colour first, then brand, then the rest, wherever it reaches the contrast; 'harmony' orders them by how well each goes with a COLOURED section (see pairingOrder); a neutral background keeps the accent-first order. `buttons`: `buttons`: the resolved `buttons` declaration (bin/lib/buttons.mjs); with it the button roles of every section and card are OUTPUTS of one declaration
  *   (a role a colour declares itself still wins), without it nothing changes.
  */
-export function createBuilder(colors, { buttons: buttonsDecl = null, pairing = 'accent', pairs = {}, avoid = {} } = {}) {
+export function createBuilder(colors, { buttons: buttonsDecl = null, pairing = 'accent', pairs = {}, avoid = {}, ink = {} } = {}) {
   const resolver = createResolver(colors);
   const whiteColor = colors.find((color) => color.role === 'white');
   const blackColor = colors.find((color) => color.role === 'black');
@@ -153,6 +154,9 @@ export function createBuilder(colors, { buttons: buttonsDecl = null, pairing = '
 
     return value ? toOklch(value) : null;
   }
+
+  // the 60/30/10 pairing builds each section from a dominant, a secondary and an accent colour (bin/lib/scheme.mjs); the other pairings leave this null
+  const scheme = pairing === '60-30-10' ? createScheme({ resolver, ratio, bestNeutral, lightnessOf, borderFor, brandish, oklchOf, ink, pairs, avoid }) : null;
 
   function ratio(spec, bgRef) {
     const { color, opacity } = normalise(spec);
@@ -371,13 +375,14 @@ export function createBuilder(colors, { buttons: buttonsDecl = null, pairing = '
   }
 
   function matrixFor(color, kind, bgRef, { solid }) {
-    const auto = autofill(bgRef, color.name, { solid });
+    const scope = kind === 'dark' || kind === 'lightDark' ? 'dark' : 'light';
+    const auto = scheme ? scheme.fill(bgRef, color.name, { solid, scope }) : autofill(bgRef, color.name, { solid });
     const own = declared(color, kind);
     const { background: _ignored, ...roles } = own;
     const declaredCard = declaredCards(color, kind);
-    const cards = { ...cardFor(bgRef, color.name, kind === 'dark' || kind === 'lightDark' ? 'dark' : 'light', declaredCard.cardBg ?? null), ...declaredCard };
+    const cards = { ...((scheme && scheme.card(bgRef, color.name, scope, declaredCard.cardBg ?? null)) || cardFor(bgRef, color.name, scope, declaredCard.cardBg ?? null)), ...declaredCard };
     // a declared text colour moves the link's own colour (it has to stand apart from THAT text)
-    if (roles.text !== undefined) {
+    if (roles.text !== undefined && !scheme) {
       const moved = autofill(bgRef, color.name, { solid, textRef: roles.text }).matrix;
       for (const role of ['link', 'eyebrow', 'accent']) if (roles[role] === undefined) auto.matrix[role] = moved[role];
     }

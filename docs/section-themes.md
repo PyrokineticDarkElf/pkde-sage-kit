@@ -135,3 +135,17 @@ Check a change with `node bin/theme-audit.mjs` (what is in a theme and what read
 - A palette that declares a colour's `styles` still wins over all of these.
 
 In dark mode (`"dark": true`) the **white role** is the page itself, so it now goes to the palette's near-black (its 950 step) unless the palette declares a dark background; a solid colour keeps its colour and its cards darken, and a light theme goes to its 900 shade. Before, a white section stayed white in dark mode.
+
+## The 60/30/10 rule (`"pairing": "60-30-10"`)
+A section is built from three colours and its own text colour, by how much of the picture each fills (`bin/lib/scheme.mjs`; it fills the same `--section-*` variables, so no CSS of the kit changes):
+
+| share | role | what it colours | how it is chosen |
+|---|---|---|---|
+| 60% | **dominant** | the section's background | the theme's own colour (solid), or its light tint |
+| 30% | **secondary** | the cards and panels (surfaces) and the headings | calm and close to the dominant: the same colour family on a coloured section, the brand colour on a neutral one; it must stand off the background (a lightness gap) and carry readable text |
+| 10% | **accent** | buttons, icons, eyebrows, links, small highlights | the palette colour that pops: high chroma, a hue apart from both of the others, 3:1 against what it sits on, a label that reaches 4.5:1. A card pops its own accent against its own surface, so a white section can have red buttons and yellow buttons on its blue cards |
+| text | **ink** | all text | the palette's `ink` (`{ "dark": "<colour>", "light": "<colour>" }`, colours of the palette, used when they reach 4.5:1) else the better of the black and white roles |
+
+When nothing in the palette pops against the background (every candidate under 3:1), the accent is the ink itself: a white button on red, a black one on green. `pairs` and `avoid` steer the secondary (and the accent when no secondary exists): `"pairs": { "wps-yellow": ["wps-green"] }` makes green the secondary of the yellow section. Every text, button label and card text of every theme (and its dark mode) is checked at 4.5:1 and the button shapes at 3:1 in the tests; the generator's usual contrast report still runs.
+
+Palette example (a blue brand, a red accent, a sky, a yellow, a green and two neutrals): a white or grey section gets blue cards and headings with red buttons (yellow on the cards); a blue section gets sky cards and headings with yellow buttons; a sky or yellow section gets blue cards; a red section gets yellow cards with white or blue buttons. `generate-theme-tokens.mjs --explain-pairing` explains the harmony pairing only; the 60/30/10 plan of a section is `createBuilder(...).themes()` read from a test.

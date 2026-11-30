@@ -829,7 +829,7 @@ if (options.colors.length) {
 // A palette built from --color arguments keeps the existing file's output settings (the lean output and the pairing), like its fonts' neighbours below it do for shape and buttons.
 if (options.colors.length && fs.existsSync(configPath)) {
   const existing = JSON.parse(fs.readFileSync(configPath, 'utf8'));
-  for (const key of ['dark', 'tokens', 'pairing', 'pairs', 'avoid']) if (palette[key] === undefined && existing[key] !== undefined) palette[key] = existing[key];
+  for (const key of ['dark', 'tokens', 'pairing', 'pairs', 'avoid', 'ink']) if (palette[key] === undefined && existing[key] !== undefined) palette[key] = existing[key];
 }
 
 palette.colors = ensureNeutralRoles(palette.colors);
@@ -847,7 +847,7 @@ try {
     if (existingButtons !== undefined) palette.buttons = existingButtons;
   }
   const buttonsDeclaration = resolveButtonsDeclaration(palette.buttons, { resolver: createResolver(palette.colors), colors: palette.colors }, fail);
-  if (palette.pairing !== undefined && !['accent', 'harmony'].includes(palette.pairing)) fail('"pairing" in config/brand-palette.json must be "accent" (the default: the accent colour first) or "harmony" (the colour that goes best with each coloured section first).');
+  if (palette.pairing !== undefined && !['accent', 'harmony', '60-30-10'].includes(palette.pairing)) fail('"pairing" in config/brand-palette.json must be "accent" (the default: the accent colour first), "harmony" (the colour that goes best with each coloured section first) or "60-30-10" (each section built from a dominant, a secondary and an accent colour).');
   const colourNames = new Set(palette.colors.map((color) => color.name));
   for (const key of ['pairs', 'avoid']) {
     for (const [section, partners] of Object.entries(palette[key] ?? {})) {
@@ -855,7 +855,10 @@ try {
       if (!Array.isArray(partners) || partners.some((name) => !colourNames.has(name) || name === section)) fail(`"${key}.${section}" must be a list of other colours of the palette (${[...colourNames].filter((name) => name !== section).join(', ')}).`);
     }
   }
-  const builder = createBuilder(palette.colors, { buttons: buttonsDeclaration, pairing: palette.pairing ?? 'accent', pairs: palette.pairs ?? {}, avoid: palette.avoid ?? {} });
+  for (const side of Object.keys(palette.ink ?? {})) {
+    if (!['dark', 'light'].includes(side) || !colourNames.has(palette.ink[side])) fail(`"ink" in config/brand-palette.json is { "dark": <colour>, "light": <colour> } with colours of the palette (the text colour on light and on dark backgrounds); got "${side}": "${palette.ink[side]}".`);
+  }
+  const builder = createBuilder(palette.colors, { buttons: buttonsDeclaration, pairing: palette.pairing ?? 'accent', pairs: palette.pairs ?? {}, avoid: palette.avoid ?? {}, ink: palette.ink ?? {} });
   // `--explain-pairing`: print, for every colour's section (solid and light), how each other colour scores for buttons, accents and cards, and stop. Nothing is written.
   if (options.explainPairing) {
     const mode = palette.pairing ?? 'accent';

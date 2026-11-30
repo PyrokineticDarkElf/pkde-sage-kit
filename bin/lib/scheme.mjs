@@ -1,0 +1,155 @@
+/**
+ * The 60/30/10 colour rule for the section themes (`"pairing": "60-30-10"` in config/brand-palette.json).
+ *
+ * A section is built from three colours and a text colour, by how much of the picture each one fills:
+ *   60  the DOMINANT colour: the section's own background (the colour of the theme: solid, or its light tint).
+ *   30  the SECONDARY colour: the supporting surfaces and large type: the cards and panels, and the headings. Calm and close to the dominant (the same colour family, or the
+ *       palette's brand colour on a neutral section), with enough lightness gap to stand off the background.
+ *   10  the ACCENT colour: buttons, icons, eyebrows, links, small highlights. The colour that pops: high chroma, a different hue from both of the others, and enough contrast
+ *       against the surface it sits on to be seen (3:1), its label readable (4.5:1).
+ *   ink the TEXT colour, apart from all three: the palette's `ink` ({ dark, light } colour names) when it reaches 4.5:1, else the better of black and white.
+ *
+ * The result fills the same variables as the other pairings (`--section-*`), so no CSS of the kit changes: the card surfaces are the secondary colour, the buttons and icons
+ * the accent. Pure functions of colours and contrast; the builder gives it its helpers.
+ */
+import { steps } from './color-math.mjs';
+
+const OPACITY_STEPS = [50, 55, 60, 65, 70, 75, 80, 85, 90, 95];
+const hueGap = (a, b) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
+
+export function createScheme({ resolver, ratio, bestNeutral, lightnessOf, borderFor, brandish, oklchOf, ink = {}, pairs = {}, avoid = {} }) {
+  const chromatic = (color) => (oklchOf(color.name)?.c ?? 0) >= 0.03;
+  const weightOf = (color) => (color.role === 'brand' ? 1 : color.role === 'accent' ? 0.6 : 0.3);
+
+  const textFor = (bgRef) => {
+    const wanted = lightnessOf(bgRef) === 'light' ? ink.dark : ink.light;
+
+    return wanted && (ratio(wanted, bgRef) ?? 0) >= 4.5 ? wanted : bestNeutral(bgRef);
+  };
+
+  function mutedFor(text, bgRef) {
+    for (const opacity of OPACITY_STEPS) if ((ratio({ color: text, opacity }, bgRef) ?? 0) >= 4.5) return { color: text, opacity };
+
+    return text;
+  }
+
+  /** The first reference of `refs` that reaches `min` against the background, else null. */
+  const first = (refs, bgRef, min) => refs.find((ref) => (ratio(ref, bgRef) ?? 0) >= min) ?? null;
+
+  /** The surface a candidate makes as a card background in this section, or null when it cannot (too close to the background, or no readable text on it). */
+  function surfaceOf(candidate, bgRef, scope) {
+    const dark = lightnessOf(bgRef) === 'dark';
+    const refs = scope === 'dark'
+      ? [`${candidate.name}-800`, `${candidate.name}-900`, `${candidate.name}-700`]
+      : dark ? [candidate.name, `${candidate.name}-200`, `${candidate.name}-100`] : [candidate.name, `${candidate.name}-700`, `${candidate.name}-200`, `${candidate.name}-100`];
+    for (const ref of refs) {
+      if ((ratio(ref, bgRef) ?? 1) >= (scope === 'dark' ? 1.15 : 1.25) && (ratio(bestNeutral(ref), ref) ?? 0) >= 4.5) return ref;
+    }
+
+    return null;
+  }
+
+  function plan(bgRef, ownerName, { solid, scope }) {
+    const owner = oklchOf(ownerName);
+    const neutralOwner = !owner || (owner.c ?? 0) < 0.03;
+    const bgL = oklchOf(bgRef)?.l ?? owner?.l ?? 0.5;
+    const dropped = avoid[ownerName] ?? [];
+    const pool = brandish.filter((color) => chromatic(color) && !(solid && color.name === ownerName) && !dropped.includes(color.name));
+    const text = textFor(bgRef);
+
+    // ---- the secondary colour: calm, close to the dominant, off the background
+    const secondaryScore = (color) => {
+      const c = oklchOf(color.name);
+      const gap = Math.abs(c.l - bgL);
+      const family = neutralOwner ? weightOf(color) : hueGap(c.h ?? 0, owner.h ?? 0) <= 70 ? 1 : hueGap(c.h ?? 0, owner.h ?? 0) >= 120 ? 0.55 : 0.2;
+      const calm = 1 - Math.min(1, (c.c ?? 0) / 0.26);
+
+      return 0.4 * family + 0.3 * Math.min(1, gap / 0.4) + 0.15 * weightOf(color) + 0.15 * calm + ((pairs[ownerName] ?? []).includes(color.name) ? 2 - (pairs[ownerName].indexOf(color.name) * 0.1) : 0);
+    };
+    const ranked = [...pool].sort((a, b) => secondaryScore(b) - secondaryScore(a));
+    let secondary = null;
+    let surface = null;
+    for (const candidate of ranked) {
+      const found = surfaceOf(candidate, bgRef, scope);
+      if (found) { secondary = candidate; surface = found; break; }
+    }
+
+    // ---- the accent colour: pops against what it sits on, a hue of its own
+    const secondaryHue = secondary ? oklchOf(secondary.name)?.h ?? 0 : null;
+    const accentScore = (color) => {
+      const c = oklchOf(color.name);
+      const apart = Math.min(neutralOwner ? 180 : hueGap(c.h ?? 0, owner.h ?? 0), secondaryHue === null ? 180 : hueGap(c.h ?? 0, secondaryHue));
+
+      return 0.4 * Math.min(1, (c.c ?? 0) / 0.2) + 0.3 * Math.min(1, apart / 120) + 0.2 * (color.role === 'accent' ? 1 : 0) + 0.1 * Math.min(1, Math.abs(c.l - bgL) / 0.4) + ((pairs[ownerName] ?? []).includes(color.name) && !secondary ? 1 : 0);
+    };
+    const accentPool = pool.filter((color) => color.name !== secondary?.name);
+    const accentFor = (against) => [...accentPool]
+      .sort((a, b) => accentScore(b) - accentScore(a))
+      .find((color) => (ratio(color.name, against) ?? 0) >= 3 && (ratio(bestNeutral(color.name), color.name) ?? 0) >= 4.5)?.name ?? null;
+    const accent = accentFor(bgRef);
+
+    return { text, secondary, surface, accent, accentFor, owner: ownerName };
+  }
+
+  /** The section's roles (the same keys autofill returns), from the plan. */
+  function fill(bgRef, ownerName, { solid, scope = 'light' }) {
+    const p = plan(bgRef, ownerName, { solid, scope });
+    const dark = lightnessOf(bgRef) === 'dark';
+    const hue = p.secondary ? oklchOf(p.secondary.name)?.h ?? 0 : 0;
+    const muddy = hue >= 50 && hue <= 125; // a dark shade of yellow or orange is olive or brown: not used for type
+    const headingRefs = p.secondary ? (dark ? [p.secondary.name, `${p.secondary.name}-100`, `${p.secondary.name}-200`, `${p.secondary.name}-50`] : [p.secondary.name, ...(muddy ? [] : [`${p.secondary.name}-800`, `${p.secondary.name}-900`])]) : [];
+    const heading = first(headingRefs, bgRef, 4.5) ?? first(headingRefs, bgRef, 3) ?? p.text;
+    const accent = p.accent ?? p.text; // no palette colour pops against this background: the ink itself (a white button on red, a black one on yellow) is the accent
+    const apart = (ref) => (ratio(ref, p.text) ?? 21) >= 3;
+    const link = [accent, heading].find((ref) => (ratio(ref, bgRef) ?? 0) >= 4.5 && apart(ref)) ?? p.text;
+    const eyebrow = [accent, heading].find((ref) => (ratio(ref, bgRef) ?? 0) >= 4.5) ?? p.text;
+    const buttonText = bestNeutral(accent);
+
+    return {
+      weak: false,
+      plan: p,
+      matrix: {
+        heading,
+        text: p.text,
+        muted: mutedFor(p.text, bgRef),
+        link,
+        buttonBg: accent,
+        buttonText,
+        buttonBorder: (ratio(accent, bgRef) ?? 21) < 3 ? buttonText : accent,
+        buttonAltBg: 'transparent',
+        buttonAltText: p.text,
+        icon: accent,
+        border: borderFor(ownerName, bgRef),
+        eyebrow,
+        accent,
+      },
+    };
+  }
+
+  /** The card roles: the card is the secondary colour's surface; its button and icon the accent that reads on that surface. */
+  function card(bgRef, ownerName, scope, declaredBg = null) {
+    const p = plan(bgRef, ownerName, { solid: false, scope });
+    if (!p.surface && !declaredBg) return null; // no palette colour makes a card here: the caller keeps its own card logic
+    const cardBg = declaredBg ?? p.surface;
+    const cardText = textFor(cardBg);
+    const cardAccent = p.accentFor(cardBg) ?? cardText; // nothing in the palette pops on this card: its ink
+    const cardButtonText = bestNeutral(cardAccent);
+    const owner = p.secondary?.name ?? ownerName;
+
+    return {
+      cardBg,
+      cardHeading: cardText,
+      cardText,
+      cardMuted: mutedFor(cardText, cardBg),
+      cardBorder: borderFor(owner, cardBg),
+      cardButtonBg: cardAccent,
+      cardButtonText,
+      cardButtonBorder: (ratio(cardAccent, cardBg) ?? 21) < 3 ? cardButtonText : cardAccent,
+      cardIcon: cardAccent,
+      cardEyebrow: (ratio(cardAccent, cardBg) ?? 0) >= 4.5 ? cardAccent : cardText,
+      cardAccent,
+    };
+  }
+
+  return { fill, card, plan, steps };
+}
