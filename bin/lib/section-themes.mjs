@@ -403,7 +403,7 @@ export function createBuilder(colors, { buttons: buttonsDecl = null, pairing = '
 
   /**
    * The palette's own light colour for the light version of `color`: lighter than it by a clear step (OKLCH lightness 0.12), light itself (0.8 or more), in its colour family
-   * (hue within 45 degrees, or a neutral for a neutral), with 7:1 for the best text on it. The nearest such colour (the tint, not the near-white). null when there is none: the generated tint stays.
+   * (hue within 45 degrees, or a neutral for a neutral), with 7:1 for the best text on it. The nearest such colour (the tint, not the near-white). null when there is none: the colour itself is its light version.
    */
   function lightPartner(color) {
     const own = oklchOf(color.name);
@@ -439,14 +439,15 @@ export function createBuilder(colors, { buttons: buttonsDecl = null, pairing = '
       const tintBg = `${color.name}-100`;
       // `tints: 'palette'`: the light version of a colour is the palette's own lighter colour of that family when there is one (a sky blue for a blue); otherwise the generated tint
       const partner = tints === 'palette' && declared(color, 'light').background === undefined ? lightPartner(color) : null;
-      const lightBg = declared(color, 'light').background ?? partner ?? tintBg;
+      // no lighter colour of its family in the palette: the colour itself (every background is a palette colour; the generated tints are the step styles)
+      const lightBg = declared(color, 'light').background ?? partner ?? (tints === 'palette' ? color.name : tintBg);
       const darkBg = declared(color, 'lightDark').background ?? `${color.name}-900`;
       list.push({
         id: `brand-${color.name}-light`,
         label: `Brand ${label} (light)`,
         colour: color.name,
         mode: 'light',
-        matrix: matrixFor(color, 'light', lightBg, { solid: false }),
+        matrix: matrixFor(color, 'light', lightBg, { solid: lightBg === color.name }),
         dark: matrixFor(color, 'lightDark', darkBg, { solid: false }),
       });
       // `steps`: a theme per step of the colour's scale (`brand-<colour>-100`), chosen by name in the editor's Styles list; in dark mode the mirrored step (100 -> 900)

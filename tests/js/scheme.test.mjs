@@ -110,12 +110,13 @@ test('neutral cards keep every card text readable and every card button shape vi
   }
 });
 
-test('`tints: "palette"` (the default of this pairing): the light version of a colour is the palette\'s own lighter colour of that family; with none, the generated tint', () => {
+test('`tints: "palette"` (the default of this pairing): the light version of a colour is the palette\'s own lighter colour of that family; with none, the colour itself', () => {
   const t = themes({ pairing: '60-30-10' });
   assert.equal(t['brand-wps-blue-light'].matrix.bg, 'wps-sky');
   assert.equal(t['brand-wps-black-light'].matrix.bg, 'wps-gallery');
-  assert.equal(t['brand-wps-yellow-light'].matrix.bg, 'wps-yellow-100'); // no lighter yellow in the palette: the generated tint stays, the colour stays yellow
-  assert.equal(t['brand-wps-red-light'].matrix.bg, 'wps-red-100');
+  assert.equal(t['brand-wps-yellow-light'].matrix.bg, 'wps-yellow'); // no lighter yellow in the palette: the yellow itself (the pale tint is the step style brand-wps-yellow-100)
+  assert.equal(t['brand-wps-red-light'].matrix.bg, 'wps-red');
+  assert.equal(t['brand-wps-red-100'].matrix.bg, 'wps-red-100');
 });
 
 test('`tints: "generated"` keeps the generated tint as the light version', () => {
