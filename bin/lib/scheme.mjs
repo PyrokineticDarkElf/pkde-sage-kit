@@ -17,7 +17,7 @@ import { steps } from './color-math.mjs';
 const OPACITY_STEPS = [50, 55, 60, 65, 70, 75, 80, 85, 90, 95];
 const hueGap = (a, b) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
 
-export function createScheme({ resolver, ratio, bestNeutral, lightnessOf, borderFor, brandish, oklchOf, ink = {}, pairs = {}, avoid = {} }) {
+export function createScheme({ resolver, ratio, bestNeutral, lightnessOf, borderFor, brandish, oklchOf, ink = {}, pairs = {}, avoid = {}, cards = 'neutral', cardColours = {}, white = null, black = null }) {
   const chromatic = (color) => (oklchOf(color.name)?.c ?? 0) >= 0.03;
   const weightOf = (color) => (color.role === 'brand' ? 1 : color.role === 'accent' ? 0.6 : 0.3);
 
@@ -127,15 +127,32 @@ export function createScheme({ resolver, ratio, bestNeutral, lightnessOf, border
     };
   }
 
-  /** The card roles: the card is the secondary colour's surface; its button and icon the accent that reads on that surface. */
+  /**
+   * The neutral card surface: white on a light or coloured section, near-black on a dark one. On a section too close to white the palette's own light greys follow (the card
+   * border does the rest); null when the palette has no white or black.
+   */
+  function neutralSurface(bgRef, scope) {
+    const readable = (ref) => (ratio(bestNeutral(ref), ref) ?? 0) >= 5.5;
+    const greys = brandish.filter((color) => !chromatic(color)).sort((a, b) => oklchOf(b.name).l - oklchOf(a.name).l).map((color) => color.name);
+    const refs = (scope === 'dark'
+      ? [black, `${black}-950`, `${black}-900`, `${black}-800`, `${black}-700`]
+      : [white, ...greys, `${black}-100`, `${black}-200`]).filter((ref) => ref && !ref.startsWith('null') && resolver.value(ref) !== null && readable(ref));
+    const gap = scope === 'dark' ? 1.15 : 1.08; // 1.08: white on the palette's light grey is enough, the card border draws the edge
+
+    return refs.find((ref) => (ratio(ref, bgRef) ?? 1) >= gap) ?? [...refs].sort((a, b) => (ratio(b, bgRef) ?? 1) - (ratio(a, bgRef) ?? 1))[0] ?? null;
+  }
+
+  /** The card roles: the card is a neutral surface (`cards: "neutral"`, the default), a palette colour set for this section colour (`cardColours`) or the secondary colour's surface (`cards: "colour"`); its button and icon the accent that reads on that surface. */
   function card(bgRef, ownerName, scope, declaredBg = null) {
     const p = plan(bgRef, ownerName, { solid: false, scope });
-    if (!p.surface && !declaredBg) return null; // no palette colour makes a card here: the caller keeps its own card logic
-    const cardBg = declaredBg ?? p.surface;
+    const chosen = cardColours[ownerName] ? surfaceOf({ name: cardColours[ownerName] }, bgRef, scope) ?? cardColours[ownerName] : cards === 'neutral' ? neutralSurface(bgRef, scope) : null;
+    const surface = chosen ?? p.surface;
+    if (!surface && !declaredBg) return null; // no palette colour makes a card here: the caller keeps its own card logic
+    const cardBg = declaredBg ?? surface;
     const cardText = textFor(cardBg);
     const cardAccent = p.accentFor(cardBg) ?? cardText; // nothing in the palette pops on this card: its ink
     const cardButtonText = bestNeutral(cardAccent);
-    const owner = p.secondary?.name ?? ownerName;
+    const owner = chosen && !cardColours[ownerName] ? (black ?? ownerName) : p.secondary?.name ?? ownerName;
 
     return {
       cardBg,

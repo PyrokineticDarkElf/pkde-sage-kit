@@ -13,7 +13,7 @@ const colors = [
   { name: 'wps-yellow', hex: '#fbd106' }, { name: 'wps-green', hex: '#1baf62' }, { name: 'wps-grey', hex: '#888888' }, { name: 'wps-gallery', hex: '#f0f0f0' },
   { name: 'wps-white', hex: '#ffffff', role: 'white' }, { name: 'wps-black', hex: '#000000', role: 'black' },
 ];
-const themes = (options = { pairing: '60-30-10' }) => Object.fromEntries(createBuilder(colors, options).themes().map((t) => [t.id, t]));
+const themes = (options = { pairing: '60-30-10', cards: 'colour' }) => Object.fromEntries(createBuilder(colors, options).themes().map((t) => [t.id, t]));
 
 test('on a neutral section the brand colour is the secondary (cards, headings) and the accent colour is the accent (buttons)', () => {
   const t = themes()['brand-wps-white'].matrix;
@@ -60,14 +60,14 @@ test('every text, button label and card text of every theme is readable (4.5:1) 
 
 test('`ink` names the text colours apart from the palette\'s black and white', () => {
   const withInk = [...colors, { name: 'wps-ink', hex: '#14202e' }, { name: 'wps-paper', hex: '#fffdf8' }];
-  const t = Object.fromEntries(createBuilder(withInk, { pairing: '60-30-10', ink: { dark: 'wps-ink', light: 'wps-paper' } }).themes().map((x) => [x.id, x]));
+  const t = Object.fromEntries(createBuilder(withInk, { pairing: '60-30-10', cards: 'colour', ink: { dark: 'wps-ink', light: 'wps-paper' } }).themes().map((x) => [x.id, x]));
   assert.equal(t['brand-wps-white'].matrix.text, 'wps-ink');
   assert.equal(t['brand-wps-blue'].matrix.text, 'wps-paper');
   assert.equal(t['brand-wps-white'].matrix.cardText, 'wps-paper'); // text on the blue card
 });
 
 test('`pairs` and `avoid` steer the secondary and the accent, and the generator checks `ink` and writes the palette back', () => {
-  const t = themes({ pairing: '60-30-10', avoid: { 'wps-blue': ['wps-yellow'] }, pairs: { 'wps-yellow': ['wps-green'] } });
+  const t = themes({ pairing: '60-30-10', cards: 'colour', avoid: { 'wps-blue': ['wps-yellow'] }, pairs: { 'wps-yellow': ['wps-green'] } });
   assert.notEqual(t['brand-wps-blue'].matrix.buttonBg, 'wps-yellow');
   assert.equal(t['brand-wps-yellow'].matrix.cardBg, 'wps-green');
   const root = mkdtempSync(join(tmpdir(), 'pkde-scheme-'));
@@ -82,4 +82,30 @@ test('`pairs` and `avoid` steer the secondary and the accent, and the generator 
   };
   assert.equal(run({ ink: { dark: 'wps-black', light: 'wps-white' } }).status, 0);
   assert.notEqual(run({ ink: { dark: 'nothing' } }).status, 0);
+});
+
+test('neutral cards (the default of this pairing): white on a coloured section, near-black on a dark one, the palette\'s light grey on a white section; the accent stays', () => {
+  const t = themes({ pairing: '60-30-10' });
+  assert.equal(t['brand-wps-blue'].matrix.cardBg, 'wps-white');
+  assert.equal(t['brand-wps-red'].matrix.cardBg, 'wps-white');
+  assert.equal(t['brand-wps-white'].matrix.cardBg, 'wps-gallery');
+  assert.equal(t['brand-wps-gallery'].matrix.cardBg, 'wps-white');
+  assert.match(t['brand-wps-blue'].dark.cardBg, /^wps-black/);
+  assert.equal(t['brand-wps-blue'].matrix.cardText, 'wps-black');
+  assert.notEqual(t['brand-wps-blue'].matrix.cardButtonBg, 'wps-white');
+});
+
+test('`cardColours` puts a chosen palette colour on the cards of one section colour, `cards: "colour"` restores the secondary colour', () => {
+  const picked = themes({ pairing: '60-30-10', cardColours: { 'wps-blue': 'wps-sky' } });
+  assert.equal(picked['brand-wps-blue'].matrix.cardBg, 'wps-sky');
+  assert.equal(picked['brand-wps-red'].matrix.cardBg, 'wps-white');
+  assert.equal(themes({ pairing: '60-30-10', cards: 'colour' })['brand-wps-blue'].matrix.cardBg, 'wps-sky');
+});
+
+test('neutral cards keep every card text readable and every card button shape visible', () => {
+  const builder = createBuilder(colors, { pairing: '60-30-10' });
+  for (const t of builder.themes()) for (const m of [t.matrix, t.dark]) {
+    assert.ok(builder.ratio(m.cardText, m.cardBg) >= 4.5, `${t.id} card text`);
+    assert.ok(builder.ratio(m.cardButtonText, m.cardButtonBg) >= 4.5, `${t.id} card button text`);
+  }
 });

@@ -97,7 +97,7 @@ function normalise(spec) {
  * @param {{ buttons?: object|null, pairing?: 'accent'|'harmony'|'60-30-10', ink?: { dark?: string, light?: string }, pairs?: Record<string,string[]>, avoid?: Record<string,string[]> }} [options] `pairs` and `avoid` (palette settings, any mode): for a section of a colour, the partner colours to try first and the ones never to use. `pairing`: 'accent' (the default) tries the palette's accent colour first, then brand, then the rest, wherever it reaches the contrast; 'harmony' orders them by how well each goes with a COLOURED section (see pairingOrder); a neutral background keeps the accent-first order. `buttons`: `buttons`: the resolved `buttons` declaration (bin/lib/buttons.mjs); with it the button roles of every section and card are OUTPUTS of one declaration
  *   (a role a colour declares itself still wins), without it nothing changes.
  */
-export function createBuilder(colors, { buttons: buttonsDecl = null, pairing = 'accent', pairs = {}, avoid = {}, ink = {} } = {}) {
+export function createBuilder(colors, { buttons: buttonsDecl = null, pairing = 'accent', pairs = {}, avoid = {}, ink = {}, cards = 'neutral', cardColours = {} } = {}) {
   const resolver = createResolver(colors);
   const whiteColor = colors.find((color) => color.role === 'white');
   const blackColor = colors.find((color) => color.role === 'black');
@@ -156,7 +156,7 @@ export function createBuilder(colors, { buttons: buttonsDecl = null, pairing = '
   }
 
   // the 60/30/10 pairing builds each section from a dominant, a secondary and an accent colour (bin/lib/scheme.mjs); the other pairings leave this null
-  const scheme = pairing === '60-30-10' ? createScheme({ resolver, ratio, bestNeutral, lightnessOf, borderFor, brandish, oklchOf, ink, pairs, avoid }) : null;
+  const scheme = pairing === '60-30-10' ? createScheme({ resolver, ratio, bestNeutral, lightnessOf, borderFor, brandish, oklchOf, ink, pairs, avoid, cards, cardColours, white: whiteColor?.name ?? null, black: blackColor?.name ?? null }) : null;
 
   function ratio(spec, bgRef) {
     const { color, opacity } = normalise(spec);

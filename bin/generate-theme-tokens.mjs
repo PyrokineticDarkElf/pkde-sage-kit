@@ -829,7 +829,7 @@ if (options.colors.length) {
 // A palette built from --color arguments keeps the existing file's output settings (the lean output and the pairing), like its fonts' neighbours below it do for shape and buttons.
 if (options.colors.length && fs.existsSync(configPath)) {
   const existing = JSON.parse(fs.readFileSync(configPath, 'utf8'));
-  for (const key of ['dark', 'tokens', 'pairing', 'pairs', 'avoid', 'ink']) if (palette[key] === undefined && existing[key] !== undefined) palette[key] = existing[key];
+  for (const key of ['dark', 'tokens', 'pairing', 'pairs', 'avoid', 'ink', 'cards', 'cardColours']) if (palette[key] === undefined && existing[key] !== undefined) palette[key] = existing[key];
 }
 
 palette.colors = ensureNeutralRoles(palette.colors);
@@ -855,10 +855,14 @@ try {
       if (!Array.isArray(partners) || partners.some((name) => !colourNames.has(name) || name === section)) fail(`"${key}.${section}" must be a list of other colours of the palette (${[...colourNames].filter((name) => name !== section).join(', ')}).`);
     }
   }
+  if (palette.cards !== undefined && !['neutral', 'colour'].includes(palette.cards)) fail('"cards" in config/brand-palette.json must be "neutral" (the default of the 60-30-10 pairing: white cards on a light or coloured section, near-black on a dark one) or "colour" (the section\'s secondary colour).');
+  for (const [section, partner] of Object.entries(palette.cardColours ?? {})) {
+    if (!colourNames.has(section) || !colourNames.has(partner)) fail(`"cardColours" in config/brand-palette.json is { "<section colour>": "<card colour>" } with colours of the palette (${[...colourNames].join(', ')}); got "${section}": "${partner}".`);
+  }
   for (const side of Object.keys(palette.ink ?? {})) {
     if (!['dark', 'light'].includes(side) || !colourNames.has(palette.ink[side])) fail(`"ink" in config/brand-palette.json is { "dark": <colour>, "light": <colour> } with colours of the palette (the text colour on light and on dark backgrounds); got "${side}": "${palette.ink[side]}".`);
   }
-  const builder = createBuilder(palette.colors, { buttons: buttonsDeclaration, pairing: palette.pairing ?? 'accent', pairs: palette.pairs ?? {}, avoid: palette.avoid ?? {}, ink: palette.ink ?? {} });
+  const builder = createBuilder(palette.colors, { buttons: buttonsDeclaration, pairing: palette.pairing ?? 'accent', pairs: palette.pairs ?? {}, avoid: palette.avoid ?? {}, ink: palette.ink ?? {}, cards: palette.cards ?? 'neutral', cardColours: palette.cardColours ?? {} });
   // `--explain-pairing`: print, for every colour's section (solid and light), how each other colour scores for buttons, accents and cards, and stop. Nothing is written.
   if (options.explainPairing) {
     const mode = palette.pairing ?? 'accent';
