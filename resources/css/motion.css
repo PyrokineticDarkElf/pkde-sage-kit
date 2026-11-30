@@ -144,7 +144,6 @@
 .pkde-posts--overlay .grid > article,
 .pkde-posts--label .grid > article,
 .pkde-tiles-labelled .pkde-tile,
-.pkde-features--people .pkde-feature,
 .pkde-gallery--contain .grid > div {
   transition: transform var(--pkde-motion-base) var(--pkde-ease-out), box-shadow var(--pkde-motion-base) var(--pkde-ease-out);
 }
@@ -155,8 +154,7 @@
     .pkde-posts--panel .grid > article,
     .pkde-posts--overlay .grid > article,
     .pkde-posts--label .grid > article,
-    .pkde-tiles-labelled .pkde-tile,
-    .pkde-features--people .pkde-feature
+    .pkde-tiles-labelled .pkde-tile
   ):is(:hover, :focus-within) {
     transform: translateY(calc(var(--pkde-lift) - 1px));
     box-shadow: 0 18px 32px -18px rgb(0 0 0 / 0.45);
@@ -165,7 +163,10 @@
     transform: translateY(-2px);
     box-shadow: 0 10px 22px -14px rgb(0 0 0 / 0.35);
   }
-  /* the picture of a team member and of the placeholder cards leans in like the cards' own pictures */
+  /* a team member does not lift (the row is dragged and the text would shift under the zoom): the picture leans in inside its own frame and the card's edge darkens */
+  html:not(.pkde-motion-off) .pkde-features--people .pkde-feature { transition: border-color var(--pkde-motion-base) var(--pkde-ease-out), box-shadow var(--pkde-motion-base) var(--pkde-ease-out); }
+  html:not(.pkde-motion-off) .pkde-features--people .pkde-feature:is(:hover, :focus-within) { border-color: color-mix(in srgb, var(--pkde-line) 40%, var(--pkde-ink)); box-shadow: 0 14px 28px -20px rgb(0 0 0 / 0.4); }
+  html:not(.pkde-motion-off) .pkde-features--people .pkde-feature__media { overflow: hidden; isolation: isolate; }
   html:not(.pkde-motion-off) .pkde-features--people .pkde-feature__media :is(img, .pkde-placeholder) { transition: transform var(--pkde-zoom-duration) var(--pkde-ease-out); }
   html:not(.pkde-motion-off) .pkde-features--people .pkde-feature:is(:hover, :focus-within) .pkde-feature__media :is(img, .pkde-placeholder) { transform: scale(var(--pkde-zoom-scale)); }
   /* the dark tint of an overlay card eases a little, so the picture shows through */
