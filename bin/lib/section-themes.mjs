@@ -97,7 +97,7 @@ function normalise(spec) {
  * @param {{ buttons?: object|null, pairing?: 'accent'|'harmony'|'60-30-10', ink?: { dark?: string, light?: string }, pairs?: Record<string,string[]>, avoid?: Record<string,string[]> }} [options] `pairs` and `avoid` (palette settings, any mode): for a section of a colour, the partner colours to try first and the ones never to use. `pairing`: 'accent' (the default) tries the palette's accent colour first, then brand, then the rest, wherever it reaches the contrast; 'harmony' orders them by how well each goes with a COLOURED section (see pairingOrder); a neutral background keeps the accent-first order. `buttons`: `buttons`: the resolved `buttons` declaration (bin/lib/buttons.mjs); with it the button roles of every section and card are OUTPUTS of one declaration
  *   (a role a colour declares itself still wins), without it nothing changes.
  */
-export function createBuilder(colors, { buttons: buttonsDecl = null, pairing = 'accent', pairs = {}, avoid = {}, ink = {}, cards = 'neutral', cardColours = {}, tints = pairing === '60-30-10' ? 'palette' : 'generated' } = {}) {
+export function createBuilder(colors, { buttons: buttonsDecl = null, pairing = 'accent', pairs = {}, avoid = {}, ink = {}, cards = 'neutral', cardColours = {}, tints = pairing === '60-30-10' ? 'palette' : 'generated', steps: stepOption = pairing === '60-30-10' ? 'all' : [] } = {}) {
   const resolver = createResolver(colors);
   const whiteColor = colors.find((color) => color.role === 'white');
   const blackColor = colors.find((color) => color.role === 'black');
@@ -398,9 +398,12 @@ export function createBuilder(colors, { buttons: buttonsDecl = null, pairing = '
     return merged;
   }
 
+  const STEP_CHOICES = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900];
+  const stepList = stepOption === 'all' || stepOption === true ? STEP_CHOICES : Array.isArray(stepOption) ? stepOption.filter((step) => STEP_CHOICES.includes(step)) : [];
+
   /**
    * The palette's own light colour for the light version of `color`: lighter than it by a clear step (OKLCH lightness 0.12), light itself (0.8 or more), in its colour family
-   * (hue within 45 degrees, or a neutral for a neutral), with 7:1 for the best text on it. The nearest such colour (the tint, not the near-white); else the palette's lightest neutral or its white.
+   * (hue within 45 degrees, or a neutral for a neutral), with 7:1 for the best text on it. The nearest such colour (the tint, not the near-white). null when there is none: the generated tint stays.
    */
   function lightPartner(color) {
     const own = oklchOf(color.name);
@@ -414,15 +417,7 @@ export function createBuilder(colors, { buttons: buttonsDecl = null, pairing = '
       .filter(({ other }) => (ratio(bestNeutral(other.name), other.name) ?? 0) >= 7)
       .sort((a, b) => a.c.l - b.c.l)[0];
 
-    if (found) return found.other.name;
-    // no lighter colour of its family: the palette's lightest neutral that is lighter than this colour, else the white role (the generated tint is the \`-tint\` theme)
-    const greys = colors
-      .filter((other) => other.name !== color.name && other.role !== 'white' && other.role !== 'black')
-      .map((other) => ({ other, c: oklchOf(other.name) }))
-      .filter(({ c }) => c && (c.c ?? 0) < 0.03 && c.l >= own.l + 0.05 && c.l >= 0.8)
-      .sort((x, y) => y.c.l - x.c.l);
-
-    return greys[0]?.other.name ?? whiteColor?.name ?? null;
+    return found?.other.name ?? null;
   }
 
   /** Every theme of the palette: solid and light (and a tint where the palette's own light colour took the light version), each with its light-mode and dark-mode matrix. */
@@ -442,8 +437,7 @@ export function createBuilder(colors, { buttons: buttonsDecl = null, pairing = '
       });
       if (color.role === 'white') continue; // a light version of white is just white
       const tintBg = `${color.name}-100`;
-      // `tints: 'palette'`: the light version of a colour is the palette's own lighter colour of that family when there is one (a sky blue for a blue), and the generated tint
-      // becomes a theme of its own (`-tint`), chosen in the editor's Styles list when a section needs it
+      // `tints: 'palette'`: the light version of a colour is the palette's own lighter colour of that family when there is one (a sky blue for a blue); otherwise the generated tint
       const partner = tints === 'palette' && declared(color, 'light').background === undefined ? lightPartner(color) : null;
       const lightBg = declared(color, 'light').background ?? partner ?? tintBg;
       const darkBg = declared(color, 'lightDark').background ?? `${color.name}-900`;
@@ -455,14 +449,16 @@ export function createBuilder(colors, { buttons: buttonsDecl = null, pairing = '
         matrix: matrixFor(color, 'light', lightBg, { solid: false }),
         dark: matrixFor(color, 'lightDark', darkBg, { solid: false }),
       });
-      if (partner) {
+      // `steps`: a theme per step of the colour's scale (`brand-<colour>-100`), chosen by name in the editor's Styles list; in dark mode the mirrored step (100 -> 900)
+      for (const step of stepList) {
         list.push({
-          id: `brand-${color.name}-tint`,
-          label: `Brand ${label} (tint)`,
+          id: `brand-${color.name}-${step}`,
+          label: `Brand ${label} ${step}`,
           colour: color.name,
-          mode: 'tint',
-          matrix: matrixFor(color, 'light', tintBg, { solid: false }),
-          dark: matrixFor(color, 'lightDark', darkBg, { solid: false }),
+          mode: 'step',
+          step,
+          matrix: matrixFor(color, 'light', `${color.name}-${step}`, { solid: false }),
+          dark: matrixFor(color, 'lightDark', `${color.name}-${Math.min(950, 1000 - step)}`, { solid: false }),
         });
       }
     }
@@ -734,7 +730,7 @@ export function roleIdOf(colors, theme) {
   const role = colors.find((color) => color.name === theme.colour)?.role;
   if (!['brand', 'accent', 'black', 'white'].includes(role)) return null;
 
-  if (theme.mode === 'tint') return null; // the generated tint is chosen by name, never by role
+  if (theme.mode === 'step') return null; // a step of the scale is chosen by name, never by role
 
   return `role-${role}${theme.mode === 'light' ? '-light' : ''}`;
 }
@@ -841,6 +837,7 @@ export function buildCardColourCss(colors, themeList) {
   ];
   const out = ['/**', ' * The per-block "Card colour" choice (has-card-theme-*), generated from config/brand-palette.json; do not edit.', ' */'];
   out.push('[class*="has-card-theme-"] {', ...CARD_ALIASES, '}', '');
+  themeList = themeList.filter((theme) => theme.mode !== 'step'); // a card colour is chosen from the palette's colours, not from every step
   for (const theme of themeList) out.push(`.has-card-theme-${theme.id} {`, ...decls(theme.matrix), '}', '');
   for (const theme of themeList) out.push(`.dark .has-card-theme-${theme.id} {`, ...decls(theme.dark), '}', '');
   return out.join('\n');

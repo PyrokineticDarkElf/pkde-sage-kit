@@ -110,24 +110,33 @@ test('neutral cards keep every card text readable and every card button shape vi
   }
 });
 
-test('`tints: "palette"` (the default of this pairing): the light version of a colour is the palette\'s own lighter colour of that family, and the generated tint is its own "tint" theme', () => {
+test('`tints: "palette"` (the default of this pairing): the light version of a colour is the palette\'s own lighter colour of that family; with none, the generated tint', () => {
   const t = themes({ pairing: '60-30-10' });
   assert.equal(t['brand-wps-blue-light'].matrix.bg, 'wps-sky');
-  assert.equal(t['brand-wps-blue-tint'].matrix.bg, 'wps-blue-100');
-  assert.equal(t['brand-wps-blue-tint'].mode, 'tint');
-  assert.equal(t['brand-wps-red-light'].matrix.bg, 'wps-gallery'); // no lighter red in the palette: its lightest neutral; the generated tint is the tint theme
-  assert.equal(t['brand-wps-red-tint'].matrix.bg, 'wps-red-100');
-  assert.equal(t['brand-wps-gallery-light'].matrix.bg, 'wps-white');
   assert.equal(t['brand-wps-black-light'].matrix.bg, 'wps-gallery');
+  assert.equal(t['brand-wps-yellow-light'].matrix.bg, 'wps-yellow-100'); // no lighter yellow in the palette: the generated tint stays, the colour stays yellow
+  assert.equal(t['brand-wps-red-light'].matrix.bg, 'wps-red-100');
 });
 
-test('`tints: "generated"` keeps the generated tint as the light version and adds no tint theme', () => {
-  const t = themes({ pairing: '60-30-10', tints: 'generated' });
-  assert.equal(t['brand-wps-blue-light'].matrix.bg, 'wps-blue-100');
-  assert.equal(Object.keys(t).filter((id) => id.endsWith('-tint')).length, 0);
+test('`tints: "generated"` keeps the generated tint as the light version', () => {
+  assert.equal(themes({ pairing: '60-30-10', tints: 'generated' })['brand-wps-blue-light'].matrix.bg, 'wps-blue-100');
 });
 
-test('the other pairings keep the generated tints', () => {
-  assert.equal(themes({ pairing: 'harmony' })['brand-wps-blue-light'].matrix.bg, 'wps-blue-100');
-  assert.equal(themes({ pairing: 'accent' })['brand-wps-blue-light'].matrix.bg, 'wps-blue-100');
+test('the other pairings keep the generated tints and add no step styles by default', () => {
+  const harmony = themes({ pairing: 'harmony' });
+  assert.equal(harmony['brand-wps-blue-light'].matrix.bg, 'wps-blue-100');
+  assert.equal(Object.keys(harmony).filter((id) => /-\d+$/.test(id)).length, 0);
+});
+
+test('`steps`: a Section style for each step of a colour\'s scale (50 to 900), readable, with the mirrored step in dark mode and no role class', () => {
+  const t = themes({ pairing: '60-30-10' });
+  assert.equal(t['brand-wps-blue-100'].matrix.bg, 'wps-blue-100');
+  assert.equal(t['brand-wps-blue-100'].dark.bg, 'wps-blue-900');
+  assert.equal(t['brand-wps-blue-50'].dark.bg, 'wps-blue-950');
+  assert.equal(t['brand-wps-blue-900'].mode, 'step');
+  assert.equal(t['brand-wps-white-100'], undefined);
+  assert.equal(Object.keys(themes({ pairing: '60-30-10', steps: [100, 800] })).filter((id) => /^brand-wps-blue-\d+$/.test(id)).length, 2);
+  assert.equal(Object.keys(themes({ pairing: '60-30-10', steps: false })).filter((id) => /-\d+$/.test(id)).length, 0);
+  const builder = createBuilder(colors, { pairing: '60-30-10' });
+  for (const theme of builder.themes().filter((x) => x.mode === 'step')) for (const m of [theme.matrix, theme.dark]) assert.ok(builder.ratio(m.text, m.bg) >= 4.5, `${theme.id} text`);
 });

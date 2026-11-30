@@ -829,7 +829,7 @@ if (options.colors.length) {
 // A palette built from --color arguments keeps the existing file's output settings (the lean output and the pairing), like its fonts' neighbours below it do for shape and buttons.
 if (options.colors.length && fs.existsSync(configPath)) {
   const existing = JSON.parse(fs.readFileSync(configPath, 'utf8'));
-  for (const key of ['dark', 'tokens', 'pairing', 'pairs', 'avoid', 'ink', 'cards', 'cardColours', 'tints']) if (palette[key] === undefined && existing[key] !== undefined) palette[key] = existing[key];
+  for (const key of ['dark', 'tokens', 'pairing', 'pairs', 'avoid', 'ink', 'cards', 'cardColours', 'tints', 'steps']) if (palette[key] === undefined && existing[key] !== undefined) palette[key] = existing[key];
 }
 
 palette.colors = ensureNeutralRoles(palette.colors);
@@ -856,14 +856,15 @@ try {
     }
   }
   if (palette.cards !== undefined && !['neutral', 'colour'].includes(palette.cards)) fail('"cards" in config/brand-palette.json must be "neutral" (the default of the 60-30-10 pairing: white cards on a light or coloured section, near-black on a dark one) or "colour" (the section\'s secondary colour).');
-  if (palette.tints !== undefined && !['palette', 'generated'].includes(palette.tints)) fail('"tints" in config/brand-palette.json must be "palette" (the default of the 60-30-10 pairing: the light version of a colour is the palette\'s own lighter colour of that family; the generated tint is a separate "tint" style) or "generated" (the light version is the generated tint).');
+  if (palette.tints !== undefined && !['palette', 'generated'].includes(palette.tints)) fail('"tints" in config/brand-palette.json must be "palette" (the default of the 60-30-10 pairing: the light version of a colour is the palette\'s own lighter colour of that family when it has one) or "generated" (the light version is the generated tint).');
+  if (palette.steps !== undefined && !(palette.steps === 'all' || palette.steps === false || (Array.isArray(palette.steps) && palette.steps.every((step) => [50, 100, 200, 300, 400, 500, 600, 700, 800, 900].includes(step))))) fail('"steps" in config/brand-palette.json must be "all" (a Section style for every step 50 to 900 of every colour), false (none) or a list of steps, for example [100, 200, 800].');
   for (const [section, partner] of Object.entries(palette.cardColours ?? {})) {
     if (!colourNames.has(section) || !colourNames.has(partner)) fail(`"cardColours" in config/brand-palette.json is { "<section colour>": "<card colour>" } with colours of the palette (${[...colourNames].join(', ')}); got "${section}": "${partner}".`);
   }
   for (const side of Object.keys(palette.ink ?? {})) {
     if (!['dark', 'light'].includes(side) || !colourNames.has(palette.ink[side])) fail(`"ink" in config/brand-palette.json is { "dark": <colour>, "light": <colour> } with colours of the palette (the text colour on light and on dark backgrounds); got "${side}": "${palette.ink[side]}".`);
   }
-  const builder = createBuilder(palette.colors, { buttons: buttonsDeclaration, pairing: palette.pairing ?? 'accent', pairs: palette.pairs ?? {}, avoid: palette.avoid ?? {}, ink: palette.ink ?? {}, cards: palette.cards ?? 'neutral', cardColours: palette.cardColours ?? {}, ...(palette.tints ? { tints: palette.tints } : {}) });
+  const builder = createBuilder(palette.colors, { buttons: buttonsDeclaration, pairing: palette.pairing ?? 'accent', pairs: palette.pairs ?? {}, avoid: palette.avoid ?? {}, ink: palette.ink ?? {}, cards: palette.cards ?? 'neutral', cardColours: palette.cardColours ?? {}, ...(palette.tints ? { tints: palette.tints } : {}), ...(palette.steps !== undefined ? { steps: palette.steps } : {}) });
   // `--explain-pairing`: print, for every colour's section (solid and light), how each other colour scores for buttons, accents and cards, and stop. Nothing is written.
   if (options.explainPairing) {
     const mode = palette.pairing ?? 'accent';
