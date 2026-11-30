@@ -16,7 +16,7 @@ function generate(colors, extra = {}) {
   const theme = join(root, 'web/app/themes/sage');
   mkdirSync(join(root, 'config'), { recursive: true });
   mkdirSync(theme, { recursive: true });
-  writeFileSync(join(root, 'config/brand-palette.json'), JSON.stringify({ colors, fonts: { display: 'Poppins', sans: 'Inter' }, ...extra }));
+  writeFileSync(join(root, 'config/brand-palette.json'), JSON.stringify({ colors, fonts: { display: 'Poppins', sans: 'Inter' }, dark: true, tokens: 'all', ...extra }));
   writeFileSync(join(theme, 'theme.json'), '{\n  "settings": {\n    "color": {\n      "palette": [\n      ]\n    }\n  }\n}\n');
   const run = (...args) => spawnSync('node', [generator, ...args], { env: { ...process.env, PKDE_THEME_DIR: theme }, encoding: 'utf8' });
   const first = run();

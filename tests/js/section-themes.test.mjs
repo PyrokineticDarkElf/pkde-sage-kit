@@ -18,13 +18,18 @@ function run(colors, extra = {}, args = [], files = {}) {
   const theme = join(root, 'web/app/themes/sage');
   mkdirSync(join(root, 'config'), { recursive: true });
   mkdirSync(theme, { recursive: true });
-  writeFileSync(join(root, 'config/brand-palette.json'), JSON.stringify({ colors, fonts: { display: 'Poppins', sans: 'Inter' }, ...extra }));
+  writeFileSync(join(root, 'config/brand-palette.json'), JSON.stringify({ colors, fonts: { display: 'Poppins', sans: 'Inter' }, dark: true, tokens: 'all', ...extra }));
   writeFileSync(join(theme, 'theme.json'), '{\n  "settings": {\n    "color": {\n      "palette": [\n      ]\n    }\n  }\n}\n');
   for (const [file, content] of Object.entries(files)) { mkdirSync(join(theme, file, '..'), { recursive: true }); writeFileSync(join(theme, file), content); }
   const result = spawnSync('node', [generator, ...args], { cwd: theme, env: { ...process.env, PKDE_THEME_DIR: theme }, encoding: 'utf8' });
   const read = (file) => { try { return readFileSync(join(theme, file), 'utf8'); } catch { return ''; } };
   return { ...result, theme, read, css: read('resources/css/generated/section-themes.css'), php: read('resources/generated/section-themes.php'), themeJson: read('theme.json'), options: read('resources/js/generated/theme-options.js'), root };
 }
+
+// The lean output declares some variables once for every theme (bin/lib/lean-css.mjs): a theme rule omits link, icon, button border, the alt button's text and background and the card's icon and
+// button border while they are the default (the text, the accent, the button background, ...). resolvedRole reads a variable as the theme gets it: its own declaration, else the default.
+const DERIVED_FROM = { link: 'text', icon: 'accent', 'button-border': 'button-bg', 'button-alt-text': 'text', 'card-icon': 'card-accent', 'card-button-border': 'card-button-bg' };
+const resolvedRole = (text, name) => text.match(new RegExp(`--section-${name}: ([^;]+);`))?.[1] ?? (name === 'button-alt-bg' ? 'transparent' : DERIVED_FROM[name] ? resolvedRole(text, DERIVED_FROM[name]) : undefined);
 
 // a theme's rule may list its role class beside it (`.is-style-brand-sage, .is-style-role-brand {`): match the rule that starts with the selector or has it in its list
 const block = (css, selector) => css.match(new RegExp(`^(?:[^{}\\n]*, )?${selector.replace(/[.]/g, '\\.')}(?:, [^{}\\n]*)? \\{[^}]*\\}`, 'm'))?.[0] ?? '';
@@ -61,7 +66,7 @@ test('every colour gets a solid and a light theme (white has no light one), and 
   assert.match(shared, /--section-border: var\(--pkde-theme-border\);/);
   assert.equal(r.css.split('--section-bg: var(--pkde-theme-background);').length - 1, 1);
   const solid = block(r.css, '.is-style-brand-sage');
-  for (const role of ['bg', 'heading', 'text', 'muted', 'link', 'button-bg', 'button-text', 'button-alt-bg', 'button-alt-text', 'icon', 'border']) assert.match(solid, new RegExp(`--section-${role}:`), role);
+  for (const role of ['bg', 'heading', 'text', 'muted', 'link', 'button-bg', 'button-text', 'button-alt-bg', 'button-alt-text', 'icon', 'border']) assert.notEqual(resolvedRole(solid, role), undefined, role);
   assert.match(solid, /--section-bg: var\(--color-sage-exact\);/); // the colour itself
   assert.match(block(r.css, '.is-style-brand-sage-light'), /--section-bg: var\(--color-sage-100\);/); // its tint
   // the kit's blocks follow it through the older tokens: declared once for every Brand style, not in every theme
@@ -232,7 +237,7 @@ test('every card pair of every theme, in both modes, passes on a varied palette,
 test('the generated CSS carries the card roles, the button edge, and points the kit\'s card tokens at them', () => {
   const css = run(sagePalette).css;
   const sage = block(css, '.is-style-brand-sage');
-  for (const role of ['card-bg', 'card-heading', 'card-text', 'card-muted', 'card-border', 'card-button-bg', 'card-button-text', 'card-button-border', 'card-icon', 'button-border']) assert.match(sage, new RegExp(`--section-${role}:`), role);
+  for (const role of ['card-bg', 'card-heading', 'card-text', 'card-muted', 'card-border', 'card-button-bg', 'card-button-text', 'card-button-border', 'card-icon', 'button-border']) assert.notEqual(resolvedRole(sage, role), undefined, role);
   assert.doesNotMatch(sage, /--pkde-/);
   assert.match(css.match(/:is\(\[class\*="is-style-brand-"\], \[class\*="is-style-role-"\]\) \{[^}]*\}/)?.[0] ?? '', /--pkde-card-background: var\(--section-card-bg\);[^}]*--pkde-card-accent: var\(--section-card-heading\);/s);
   assert.match(css.match(/:is\(\[class\*="is-style-brand-"\], \[class\*="is-style-role-"\]\) \{[^}]*\}/)?.[0] ?? '', /--pkde-theme-btn-border: var\(--section-button-border\);/);
@@ -242,7 +247,7 @@ test('the generated CSS carries the card roles, the button edge, and points the 
 
 test('links get their own colour where one works (4.5:1 on the background, 3:1 against the text); otherwise they are the text colour and underlined', () => {
   const css = run(sagePalette).css;
-  const link = (selector) => block(css, selector).match(/--section-link: var\(--color-([a-z0-9-]+)\)/)?.[1];
+  const link = (selector) => resolvedRole(block(css, selector), 'link')?.match(/var\(--color-([a-z0-9-]+)\)/)?.[1];
   const text = (selector) => block(css, selector).match(/--section-text: var\(--color-([a-z0-9-]+)\)/)?.[1];
   assert.equal(link('.is-style-brand-black'), 'sage-exact'); // white text, a sage link: both readable and 3:1 apart
   assert.equal(link('.is-style-brand-sage'), text('.is-style-brand-sage')); // nothing works on sage: the text colour
@@ -548,7 +553,7 @@ test('text.clamp: only what is declared is written to :root, validated by key an
 test('the icon role defaults to the accent, a declared icon still wins, and the Separator block reads the accent role', () => {
   const r = run(sagePalette);
   assert.equal(r.status, 0, r.stderr);
-  const role = (selector, name) => block(r.css, selector).match(new RegExp(`--section-${name}: ([^;]+);`))?.[1];
+  const role = (selector, name) => resolvedRole(block(r.css, selector), name);
   for (const selector of ['.is-style-brand-black', '.is-style-brand-blush', '.is-style-brand-slate-light', '.is-style-brand-white']) assert.equal(role(selector, 'icon'), role(selector, 'accent'), selector);
   const declared = run(sagePalette.map((c) => (c.name === 'slate' ? { ...c, styles: { icon: 'blush-200' } } : c)));
   assert.match(block(declared.css, '.is-style-brand-slate'), /--section-icon: var\(--color-blush-200\);/);

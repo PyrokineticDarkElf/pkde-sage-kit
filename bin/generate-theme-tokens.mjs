@@ -34,9 +34,11 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { formatHex } from 'culori';
 import { toOklch, shadeLightness, steps, SIX_HUNDRED_MIN, SIX_HUNDRED_MAX, shade, wcagContrast } from './lib/color-math.mjs';
 import { resolveShape, buildShapeCss, buildShapePhp } from './lib/shape.mjs';
+import { leanSectionCss, neededColourTokens, pruneColourTokens, colourTokens } from './lib/lean-css.mjs';
 import { resolveClamp, buildClampCss } from './lib/clamp.mjs';
 import { resolveButtonsDeclaration, buildButtonsPhp } from './lib/buttons.mjs';
 import { createBuilder, createResolver, buildSectionRolesCss, buildSectionThemesPhp, buildEditorData, buildCardColourCss, buildEditorPalettesPhp, buildSectionCompatJs, labelOf } from './lib/section-themes.mjs';
@@ -44,6 +46,23 @@ import { createBuilder, createResolver, buildSectionRolesCss, buildSectionThemes
 // The theme's directory: where `npm run theme:generate` runs (package.json scripts call this file from vendor/pkde/sage-kit/bin),
 // or PKDE_THEME_DIR. Never a path relative to this file, which lives in vendor/.
 const themeDirectory = path.resolve(process.env.PKDE_THEME_DIR || process.cwd());
+// The text of the files that can use a colour as a class or a variable: this theme's resources and app (not the generated CSS) and the kit's own. A colour token one of them
+// mentions is kept even when no section rule reads it.
+function readSourcesForTokens() {
+  const kitRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+  const out = [];
+  const walk = (dir) => {
+    if (!fs.existsSync(dir)) return;
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (['node_modules', 'vendor', 'generated', 'build', '.git'].includes(entry.name)) continue;
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (/\.(php|js|jsx|mjs|css|html|json)$/.test(entry.name) && fs.statSync(full).size < 2_000_000) out.push(fs.readFileSync(full, 'utf8'));
+    }
+  };
+  for (const root of [themeDirectory, kitRoot]) { walk(path.join(root, 'resources')); walk(path.join(root, 'app')); }
+  return out.join('\n');
+}
 const rootDirectory = path.resolve(themeDirectory, '../../../..');
 const configPath = path.join(rootDirectory, 'config/brand-palette.json');
 const outputPath = path.join(themeDirectory, 'resources/css/generated/brand-tokens.css');
@@ -914,11 +933,18 @@ const textInput = palette.text ?? existingText;
 const clamp = resolveClamp(textInput, fail);
 if (textInput !== undefined) palette.text = textInput;
 else delete palette.text;
-const css = buildCss(palette.colors) + buildShapeCss(shape) + buildClampCss(clamp);
+// The lean form (bin/lib/lean-css.mjs): the section themes with their derived variables declared once, the dark-mode blocks only for a palette with "dark": true (a site whose own
+// script sets the `.dark` class), and the colour tokens that nothing reads left out unless "tokens": "all". A palette keeps these two settings like its fonts.
+if (palette.dark !== undefined && typeof palette.dark !== 'boolean') fail('"dark" in config/brand-palette.json must be true or false.');
+if (palette.tokens !== undefined && !['used', 'all'].includes(palette.tokens)) fail('"tokens" in config/brand-palette.json must be "used" (the default: only the colour tokens something reads) or "all".');
+let css = buildCss(palette.colors) + buildShapeCss(shape) + buildClampCss(clamp);
 const shapePhp = buildShapePhp(shape);
 const buttonsPhp = sectionThemeResult.buttons ? buildButtonsPhp(sectionThemeResult.buttons.declaration) : null; // only a site that declares `buttons` has the file
 const legacyThemeButtonsCss = sectionThemeResult.builder.legacyThemeButtons(palette.colors, POSITIONAL_ALIASES);
-const sectionThemesCss = `${buildSectionThemesCss(palette.colors)}\n${buildSectionRolesCss(palette.colors, sectionThemes, sectionThemeResult.buttons)}\n${legacyThemeButtonsCss}${buildCardColourCss(palette.colors, sectionThemes)}`;
+const sectionThemesCss = leanSectionCss(`${buildSectionThemesCss(palette.colors)}\n${buildSectionRolesCss(palette.colors, sectionThemes, sectionThemeResult.buttons)}\n${legacyThemeButtonsCss}${buildCardColourCss(palette.colors, sectionThemes)}`, { dark: palette.dark === true });
+if ((palette.tokens ?? 'used') === 'used') {
+  css = pruneColourTokens(css, neededColourTokens(colourTokens(css), { rulesCss: sectionThemesCss, sourceText: readSourcesForTokens() }));
+}
 const sectionThemesPhp = buildSectionThemesPhp(sectionThemes, palette.colors);
 const editorData = buildEditorData(palette.colors, sectionThemes, paletteSwatches(palette.colors));
 const editorPalettesPhp = buildEditorPalettesPhp(editorData, keepSwatches.filter((swatch) => !swatch.editorVisible).map((swatch) => swatch.slug));

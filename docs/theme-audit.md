@@ -14,4 +14,6 @@ It prints, for the theme in the folder:
 
 `--json` prints the same as data.
 
-`bin/theme-lite-prototype.mjs <theme.css> [--dark]` is a **prototype, not part of the generator**: it rewrites an exported theme with the section variables that always equal another declared once, the dark blocks left out (unless `--dark`), and the colour tokens nothing reads left out. Compare its result with the original on computed colours before relying on it: a site may override a value that is the same everywhere else (a button border that is not its button background), and a dark block cannot drop a value its light block declares differently on the same element.
+`bin/theme-compare.mjs <old.css> <new.css> --scan <folder>...` checks that a new theme loses nothing a site uses: every colour token, `--section-*`/`--pkde-*` variable and class the sources read that the old file defines is still defined, and `.dark` rules are not dropped while a source switches a dark class. It does not compare values: the pattern library's `gallery/compare.html?old=a.css&new=b.css` does that, for every section theme's variables as computed colours.
+
+The generator's lean output (the `dark` and `tokens` palette settings, derived variables declared once) is described in `docs/section-themes.md`; a site that lets an old and a new generator write the same palette can compare the two with these tools before adopting.
