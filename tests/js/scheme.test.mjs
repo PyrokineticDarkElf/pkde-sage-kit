@@ -115,8 +115,9 @@ test('`tints: "palette"` (the default of this pairing): the light version of a c
   assert.equal(t['brand-wps-blue-light'].matrix.bg, 'wps-sky');
   assert.equal(t['brand-wps-blue-tint'].matrix.bg, 'wps-blue-100');
   assert.equal(t['brand-wps-blue-tint'].mode, 'tint');
-  assert.equal(t['brand-wps-red-light'].matrix.bg, 'wps-red-100'); // no lighter red in the palette: the generated tint stays
-  assert.equal(t['brand-wps-red-tint'], undefined);
+  assert.equal(t['brand-wps-red-light'].matrix.bg, 'wps-gallery'); // no lighter red in the palette: its lightest neutral; the generated tint is the tint theme
+  assert.equal(t['brand-wps-red-tint'].matrix.bg, 'wps-red-100');
+  assert.equal(t['brand-wps-gallery-light'].matrix.bg, 'wps-white');
   assert.equal(t['brand-wps-black-light'].matrix.bg, 'wps-gallery');
 });
 

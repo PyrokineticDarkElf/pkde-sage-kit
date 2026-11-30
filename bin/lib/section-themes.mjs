@@ -400,7 +400,7 @@ export function createBuilder(colors, { buttons: buttonsDecl = null, pairing = '
 
   /**
    * The palette's own light colour for the light version of `color`: lighter than it by a clear step (OKLCH lightness 0.12), light itself (0.8 or more), in its colour family
-   * (hue within 45 degrees, or a neutral for a neutral), with 7:1 for the best text on it. The nearest such colour (the tint, not the near-white). null when there is none.
+   * (hue within 45 degrees, or a neutral for a neutral), with 7:1 for the best text on it. The nearest such colour (the tint, not the near-white); else the palette's lightest neutral or its white.
    */
   function lightPartner(color) {
     const own = oklchOf(color.name);
@@ -414,7 +414,15 @@ export function createBuilder(colors, { buttons: buttonsDecl = null, pairing = '
       .filter(({ other }) => (ratio(bestNeutral(other.name), other.name) ?? 0) >= 7)
       .sort((a, b) => a.c.l - b.c.l)[0];
 
-    return found?.other.name ?? null;
+    if (found) return found.other.name;
+    // no lighter colour of its family: the palette's lightest neutral that is lighter than this colour, else the white role (the generated tint is the \`-tint\` theme)
+    const greys = colors
+      .filter((other) => other.name !== color.name && other.role !== 'white' && other.role !== 'black')
+      .map((other) => ({ other, c: oklchOf(other.name) }))
+      .filter(({ c }) => c && (c.c ?? 0) < 0.03 && c.l >= own.l + 0.05 && c.l >= 0.8)
+      .sort((x, y) => y.c.l - x.c.l);
+
+    return greys[0]?.other.name ?? whiteColor?.name ?? null;
   }
 
   /** Every theme of the palette: solid and light (and a tint where the palette's own light colour took the light version), each with its light-mode and dark-mode matrix. */
