@@ -28,7 +28,8 @@ export function createScheme({ resolver, ratio, bestNeutral, lightnessOf, border
   };
 
   function mutedFor(text, bgRef) {
-    for (const opacity of OPACITY_STEPS) if ((ratio({ color: text, opacity }, bgRef) ?? 0) >= 4.5) return { color: text, opacity };
+    // 4.8, not 4.5: the contrast is worked out on the colours as written, and a pale tint of a saturated colour is drawn a little differently by the browser (gamut mapping); the margin keeps the muted text above 4.5 on screen
+    for (const opacity of OPACITY_STEPS) if ((ratio({ color: text, opacity }, bgRef) ?? 0) >= 4.8) return { color: text, opacity };
 
     return text;
   }
@@ -43,7 +44,7 @@ export function createScheme({ resolver, ratio, bestNeutral, lightnessOf, border
       ? [`${candidate.name}-800`, `${candidate.name}-900`, `${candidate.name}-700`]
       : dark ? [candidate.name, `${candidate.name}-200`, `${candidate.name}-100`] : [candidate.name, `${candidate.name}-700`, `${candidate.name}-200`, `${candidate.name}-100`];
     for (const ref of refs) {
-      if ((ratio(ref, bgRef) ?? 1) >= (scope === 'dark' ? 1.15 : 1.25) && (ratio(bestNeutral(ref), ref) ?? 0) >= 4.5) return ref;
+      if ((ratio(ref, bgRef) ?? 1) >= (scope === 'dark' ? 1.15 : 1.25) && (ratio(bestNeutral(ref), ref) ?? 0) >= 5.5) return ref; // 5.5: a surface with only 4.5:1 for its text (a bright red) has no room for a tinted pill, a muted line or a fade
     }
 
     return null;
@@ -98,7 +99,7 @@ export function createScheme({ resolver, ratio, bestNeutral, lightnessOf, border
     const hue = p.secondary ? oklchOf(p.secondary.name)?.h ?? 0 : 0;
     const muddy = hue >= 50 && hue <= 125; // a dark shade of yellow or orange is olive or brown: not used for type
     const headingRefs = p.secondary ? (dark ? [p.secondary.name, `${p.secondary.name}-100`, `${p.secondary.name}-200`, `${p.secondary.name}-50`] : [p.secondary.name, ...(muddy ? [] : [`${p.secondary.name}-800`, `${p.secondary.name}-900`])]) : [];
-    const heading = first(headingRefs, bgRef, 4.5) ?? first(headingRefs, bgRef, 3) ?? p.text;
+    const heading = first(headingRefs, bgRef, 4.5) ?? p.text; // 4.5, not 3: a heading can be a small h3 as well as a big h2
     const accent = p.accent ?? p.text; // no palette colour pops against this background: the ink itself (a white button on red, a black one on yellow) is the accent
     const apart = (ref) => (ratio(ref, p.text) ?? 21) >= 3;
     const link = [accent, heading].find((ref) => (ratio(ref, bgRef) ?? 0) >= 4.5 && apart(ref)) ?? p.text;

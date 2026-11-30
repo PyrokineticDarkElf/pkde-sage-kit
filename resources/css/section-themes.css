@@ -37,34 +37,34 @@
 /* Running text: paragraphs, list items, table cells, quotes. The section sets its colour and these inherit it, but a site's generic `.page-content p` (and the editor,
  * which puts .page-content on the canvas) colours them directly, which beats inheriting: dark text on a dark theme. Core text only: the kit's own text elements carry a
  * pkde- class and colour themselves, and text inside a nested block with its own colour (.has-text-color, .has-background) keeps what that block sets. */
-:is(.wp-block-group, .wp-block-sage-section, .pkde-themed):is([class*="is-style-brand-"], [class*="is-style-role-"]):is([class*="is-style-brand-"], [class*="is-style-role-"]) :is(p, li, dt, dd, td, th, blockquote, cite):not([class*="pkde-"]):not(.is-style-eyebrow):not(:where(.has-text-color, .has-background, .pkde-section, .pkde-card, article, .product, .pkde-features--cards .pkde-feature, .pkde-quotes--strip .pkde-quote, .pkde-quotes--carousel .pkde-quote) *) {
+:is(.wp-block-group, .wp-block-sage-section, .pkde-themed):is([class*="is-style-brand-"], [class*="is-style-role-"]):is([class*="is-style-brand-"], [class*="is-style-role-"]) :is(p, li, dt, dd, td, th, blockquote, cite):not([class*="pkde-"]):not(.is-style-eyebrow):not(:where(.has-text-color, .has-background, .pkde-section, .pkde-card, article, .product, .pkde-features--cards .pkde-feature, .pkde-quotes--strip .pkde-quote, .pkde-quotes--carousel .pkde-quote, .pkde-features--people .pkde-feature, .pkde-cta--split, .pkde-cta--boxed, .pkde-cta--shape, .pkde-chip, .pkde-slide__panel, .pkde-accordion--bars summary, .pkde-accordion--bars .prose-content, .pkde-features--pictures .pkde-feature) *) {
   color: var(--section-text);
 }
 
 /* Headings */
-:is(.wp-block-group, .wp-block-sage-section, .pkde-themed):is([class*="is-style-brand-"], [class*="is-style-role-"]):is([class*="is-style-brand-"], [class*="is-style-role-"]) :is(h1, h2, h3, h4, h5, h6):not(.pkde-eyebrow, .is-style-eyebrow):not(:where(.pkde-section, .pkde-card, article, .product, .pkde-features--cards .pkde-feature, .pkde-quotes--strip .pkde-quote, .pkde-quotes--carousel .pkde-quote) *) {
+:is(.wp-block-group, .wp-block-sage-section, .pkde-themed):is([class*="is-style-brand-"], [class*="is-style-role-"]):is([class*="is-style-brand-"], [class*="is-style-role-"]) :is(h1, h2, h3, h4, h5, h6):not(.pkde-eyebrow, .is-style-eyebrow):not(:where(.pkde-section, .pkde-card, article, .product, .pkde-features--cards .pkde-feature, .pkde-quotes--strip .pkde-quote, .pkde-quotes--carousel .pkde-quote, .pkde-features--people .pkde-feature, .pkde-cta--split, .pkde-cta--boxed, .pkde-cta--shape, .pkde-chip, .pkde-slide__panel, .pkde-accordion--bars summary, .pkde-accordion--bars .prose-content, .pkde-features--pictures .pkde-feature) *) {
   color: var(--section-heading);
 }
 
 /* Muted text: captions, and anything marked .pkde-muted */
-:is(.wp-block-group, .wp-block-sage-section, .pkde-themed):is([class*="is-style-brand-"], [class*="is-style-role-"]):is([class*="is-style-brand-"], [class*="is-style-role-"]) :is(figcaption, .pkde-muted):not(:where(.pkde-section, .pkde-card, article, .product, .pkde-features--cards .pkde-feature, .pkde-quotes--strip .pkde-quote, .pkde-quotes--carousel .pkde-quote) *) {
+:is(.wp-block-group, .wp-block-sage-section, .pkde-themed):is([class*="is-style-brand-"], [class*="is-style-role-"]):is([class*="is-style-brand-"], [class*="is-style-role-"]) :is(figcaption, .pkde-muted):not(:where(.pkde-section, .pkde-card, article, .product, .pkde-features--cards .pkde-feature, .pkde-quotes--strip .pkde-quote, .pkde-quotes--carousel .pkde-quote, .pkde-features--people .pkde-feature, .pkde-cta--split, .pkde-cta--boxed, .pkde-cta--shape, .pkde-chip, .pkde-slide__panel, .pkde-accordion--bars summary, .pkde-accordion--bars .prose-content, .pkde-features--pictures .pkde-feature) *) {
   color: var(--section-muted);
 }
 
 /* Links in running content (not buttons, not a block with its own link colour) */
-:is(.wp-block-group, .wp-block-sage-section, .pkde-themed):is([class*="is-style-brand-"], [class*="is-style-role-"]):is([class*="is-style-brand-"], [class*="is-style-role-"]) a:where(:not(.wp-block-button__link, .pkde-btn, .pkde-btn-alt, .wp-element-button)):not(:where(.pkde-section, .pkde-card, article, .product, .has-link-color, [class*="wp-elements-"], .pkde-features--cards .pkde-feature, .pkde-quotes--strip .pkde-quote, .pkde-quotes--carousel .pkde-quote) *) {
+:is(.wp-block-group, .wp-block-sage-section, .pkde-themed):is([class*="is-style-brand-"], [class*="is-style-role-"]):is([class*="is-style-brand-"], [class*="is-style-role-"]) a:where(:not(.wp-block-button__link, .pkde-btn, .pkde-btn-alt, .wp-element-button, .pkde-chip)):not(:where(.pkde-section, .pkde-card, article, .product, .has-link-color, [class*="wp-elements-"], .pkde-features--cards .pkde-feature, .pkde-quotes--strip .pkde-quote, .pkde-quotes--carousel .pkde-quote, .pkde-features--people .pkde-feature, .pkde-cta--split, .pkde-cta--boxed, .pkde-cta--shape, .pkde-chip, .pkde-slide__panel, .pkde-accordion--bars summary, .pkde-accordion--bars .prose-content, .pkde-features--pictures .pkde-feature) *) {
   color: var(--section-link);
 }
 
 /* Core buttons: the filled button is the primary pair with its edge role (the edge shows only where the button barely shows against the section); the Outline
    style is a true outline: no fill, the secondary label colour for the text and the edge */
-:is(.wp-block-group, .wp-block-sage-section, .pkde-themed):is([class*="is-style-brand-"], [class*="is-style-role-"]):is([class*="is-style-brand-"], [class*="is-style-role-"]) .wp-block-button:not(.is-style-outline) > .wp-block-button__link:not(:where(.pkde-section, .pkde-card, article, .product, .pkde-features--cards .pkde-feature, .pkde-quotes--strip .pkde-quote, .pkde-quotes--carousel .pkde-quote) *) {
+:is(.wp-block-group, .wp-block-sage-section, .pkde-themed):is([class*="is-style-brand-"], [class*="is-style-role-"]):is([class*="is-style-brand-"], [class*="is-style-role-"]) .wp-block-button:not(.is-style-outline) > .wp-block-button__link:not(:where(.pkde-section, .pkde-card, article, .product, .pkde-features--cards .pkde-feature, .pkde-quotes--strip .pkde-quote, .pkde-quotes--carousel .pkde-quote, .pkde-features--people .pkde-feature, .pkde-cta--split, .pkde-cta--boxed, .pkde-cta--shape, .pkde-chip, .pkde-slide__panel, .pkde-accordion--bars summary, .pkde-accordion--bars .prose-content, .pkde-features--pictures .pkde-feature) *) {
   background-color: var(--section-button-bg);
   color: var(--section-button-text);
   border-color: var(--section-button-border);
   box-shadow: inset 0 0 0 var(--pkde-border-thick) var(--section-button-ring, var(--section-button-border));
 }
-:is(.wp-block-group, .wp-block-sage-section, .pkde-themed):is([class*="is-style-brand-"], [class*="is-style-role-"]):is([class*="is-style-brand-"], [class*="is-style-role-"]) .wp-block-button.is-style-outline > .wp-block-button__link:not(:where(.pkde-section, .pkde-card, article, .product, .pkde-features--cards .pkde-feature, .pkde-quotes--strip .pkde-quote, .pkde-quotes--carousel .pkde-quote) *) {
+:is(.wp-block-group, .wp-block-sage-section, .pkde-themed):is([class*="is-style-brand-"], [class*="is-style-role-"]):is([class*="is-style-brand-"], [class*="is-style-role-"]) .wp-block-button.is-style-outline > .wp-block-button__link:not(:where(.pkde-section, .pkde-card, article, .product, .pkde-features--cards .pkde-feature, .pkde-quotes--strip .pkde-quote, .pkde-quotes--carousel .pkde-quote, .pkde-features--people .pkde-feature, .pkde-cta--split, .pkde-cta--boxed, .pkde-cta--shape, .pkde-chip, .pkde-slide__panel, .pkde-accordion--bars summary, .pkde-accordion--bars .prose-content, .pkde-features--pictures .pkde-feature) *) {
   background-color: transparent;
   color: var(--section-button-alt-text);
   border-color: var(--section-button-alt-text);
@@ -72,17 +72,17 @@
 }
 
 /* A plain rule (hr) takes the border role; the Separator block is a decoration and takes the accent role (3:1, the brand highlight; a Separator with its own colour keeps it) */
-:is(.wp-block-group, .wp-block-sage-section, .pkde-themed):is([class*="is-style-brand-"], [class*="is-style-role-"]):is([class*="is-style-brand-"], [class*="is-style-role-"]) :is(hr):not(.pkde-rule, .wp-block-separator):not(:where(.pkde-section, .pkde-card, article, .product, .pkde-features--cards .pkde-feature, .pkde-quotes--strip .pkde-quote, .pkde-quotes--carousel .pkde-quote) *) {
+:is(.wp-block-group, .wp-block-sage-section, .pkde-themed):is([class*="is-style-brand-"], [class*="is-style-role-"]):is([class*="is-style-brand-"], [class*="is-style-role-"]) :is(hr):not(.pkde-rule, .wp-block-separator):not(:where(.pkde-section, .pkde-card, article, .product, .pkde-features--cards .pkde-feature, .pkde-quotes--strip .pkde-quote, .pkde-quotes--carousel .pkde-quote, .pkde-features--people .pkde-feature, .pkde-cta--split, .pkde-cta--boxed, .pkde-cta--shape, .pkde-chip, .pkde-slide__panel, .pkde-accordion--bars summary, .pkde-accordion--bars .prose-content, .pkde-features--pictures .pkde-feature) *) {
   color: var(--section-border);
   border-color: var(--section-border);
 }
-:is(.wp-block-group, .wp-block-sage-section, .pkde-themed):is([class*="is-style-brand-"], [class*="is-style-role-"]):is([class*="is-style-brand-"], [class*="is-style-role-"]) :is(.wp-block-separator):not(.has-background, .has-text-color):not(:where(.pkde-section, .pkde-card, article, .product, .pkde-features--cards .pkde-feature, .pkde-quotes--strip .pkde-quote, .pkde-quotes--carousel .pkde-quote) *) {
+:is(.wp-block-group, .wp-block-sage-section, .pkde-themed):is([class*="is-style-brand-"], [class*="is-style-role-"]):is([class*="is-style-brand-"], [class*="is-style-role-"]) :is(.wp-block-separator):not(.has-background, .has-text-color):not(:where(.pkde-section, .pkde-card, article, .product, .pkde-features--cards .pkde-feature, .pkde-quotes--strip .pkde-quote, .pkde-quotes--carousel .pkde-quote, .pkde-features--people .pkde-feature, .pkde-cta--split, .pkde-cta--boxed, .pkde-cta--shape, .pkde-chip, .pkde-slide__panel, .pkde-accordion--bars summary, .pkde-accordion--bars .prose-content, .pkde-features--pictures .pkde-feature) *) {
   color: var(--section-accent, var(--section-border));
   border-color: var(--section-accent, var(--section-border));
 }
 
 /* Icons: the kit's icons (.pkde-icon, drawn in currentColor) and core's logos-only social links */
-:is(.wp-block-group, .wp-block-sage-section, .pkde-themed):is([class*="is-style-brand-"], [class*="is-style-role-"]):is([class*="is-style-brand-"], [class*="is-style-role-"]) :is(.pkde-icon, .wp-block-social-links.is-style-logos-only .wp-social-link a):not(:where(.pkde-section, .pkde-card, article, .product, .pkde-features--cards .pkde-feature, .pkde-quotes--strip .pkde-quote, .pkde-quotes--carousel .pkde-quote) *) {
+:is(.wp-block-group, .wp-block-sage-section, .pkde-themed):is([class*="is-style-brand-"], [class*="is-style-role-"]):is([class*="is-style-brand-"], [class*="is-style-role-"]) :is(.pkde-icon, .wp-block-social-links.is-style-logos-only .wp-social-link a):not(:where(.pkde-section, .pkde-card, article, .product, .pkde-features--cards .pkde-feature, .pkde-quotes--strip .pkde-quote, .pkde-quotes--carousel .pkde-quote, .pkde-features--people .pkde-feature, .pkde-cta--split, .pkde-cta--boxed, .pkde-cta--shape, .pkde-chip, .pkde-slide__panel, .pkde-accordion--bars summary, .pkde-accordion--bars .prose-content, .pkde-features--pictures .pkde-feature) *) {
   color: var(--section-icon);
 }
 
@@ -115,4 +115,32 @@
 }
 :is(:is(.wp-block-group, .wp-block-sage-section, .pkde-themed):is([class*="is-style-brand-"], [class*="is-style-role-"]):is([class*="is-style-brand-"], [class*="is-style-role-"]), [class*="has-card-theme-"]) :is(article, .woocommerce ul.products > .product) :is(.price, .star-rating, .pkde-stars) {
   color: var(--section-card-heading);
+}
+
+/* The date and byline of a card: not a fixed grey (it was neutral-600 and neutral-700, for a white card) but the card's own muted and text colours, so a blue or red card keeps them readable. */
+:is(:is(.wp-block-group, .wp-block-sage-section, .pkde-themed):is([class*="is-style-brand-"], [class*="is-style-role-"]):is([class*="is-style-brand-"], [class*="is-style-role-"]), [class*="has-card-theme-"]) :is(article, .woocommerce ul.products > .product):not(:where(.pkde-section, .pkde-posts--list, .pkde-posts--thumbs, .pkde-posts--article, .pkde-posts--label) *) :is(.pkde-meta, .pkde-meta__sep, .pkde-meta__by, .pkde-meta time) {
+  color: var(--section-card-muted, inherit);
+}
+:is(:is(.wp-block-group, .wp-block-sage-section, .pkde-themed):is([class*="is-style-brand-"], [class*="is-style-role-"]):is([class*="is-style-brand-"], [class*="is-style-role-"]), [class*="has-card-theme-"]) :is(article, .woocommerce ul.products > .product):not(:where(.pkde-section, .pkde-posts--list, .pkde-posts--thumbs, .pkde-posts--article, .pkde-posts--label) *) .pkde-meta .p-author {
+  color: var(--section-card-text, inherit);
+}
+
+/* The "New" pill of a post card is written with the brand's Tailwind colours; in a themed section it takes the card's button pair, which reads on the card. */
+:is(:is(.wp-block-group, .wp-block-sage-section, .pkde-themed):is([class*="is-style-brand-"], [class*="is-style-role-"]):is([class*="is-style-brand-"], [class*="is-style-role-"]), [class*="has-card-theme-"]) :is(article, .woocommerce ul.products > .product):not(:where(.pkde-section) *) span.bg-brand-600 {
+  background-color: var(--section-card-button-bg);
+  color: var(--section-card-button-text);
+}
+
+/* A section's intro text (a CTA's line, a hero's text) was written with `opacity-75`: a fixed fade that breaks the contrast a theme guarantees. In a themed section it is the section's muted colour (the theme works that out for the section's own background); a card's excerpt the card's muted colour. */
+:is(.wp-block-group, .wp-block-sage-section, .pkde-themed):is([class*="is-style-brand-"], [class*="is-style-role-"]) :is(.wp-block-sage-cta, .wp-block-sage-hero, .pkde-slide) p.opacity-75 {
+  opacity: 1;
+  color: var(--section-muted, inherit);
+}
+:is(:is(.wp-block-group, .wp-block-sage-section, .pkde-themed):is([class*="is-style-brand-"], [class*="is-style-role-"]):is([class*="is-style-brand-"], [class*="is-style-role-"]), [class*="has-card-theme-"]) :is(article, .woocommerce ul.products > .product):not(:where(.pkde-section) *) p.opacity-75 {
+  opacity: 1;
+  color: var(--section-card-muted, inherit);
+}
+/* The price of a card is the card's own heading colour wherever it is written (the amount, the currency, the sale price), not a colour of the section. */
+:is(:is(.wp-block-group, .wp-block-sage-section, .pkde-themed):is([class*="is-style-brand-"], [class*="is-style-role-"]):is([class*="is-style-brand-"], [class*="is-style-role-"]), [class*="has-card-theme-"]) :is(article, .woocommerce ul.products > .product):not(:where(.pkde-section) *) :is(.woocommerce-Price-amount, .woocommerce-Price-amount *, .woocommerce-Price-currencySymbol) {
+  color: var(--section-card-heading, inherit);
 }

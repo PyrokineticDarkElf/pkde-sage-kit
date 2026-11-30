@@ -669,7 +669,7 @@
   padding: 0.15rem 0.55rem;
   border-radius: 0.25rem;
   background: color-mix(in srgb, var(--pkde-ink) 14%, transparent);
-  color: var(--pkde-quiet);
+  color: var(--pkde-body); /* the card's text colour: always readable on the card, and on a light tint of its heading colour */
   font-size: 0.6875rem;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -687,7 +687,7 @@
   text-align: center;
   font-size: 0.875rem;
 }
-.pkde-features__more a {
+.pkde-features__more a:not(.pkde-btn) {
   color: inherit;
   text-underline-offset: 3px;
 }

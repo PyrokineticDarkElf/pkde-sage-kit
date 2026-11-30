@@ -232,9 +232,11 @@ export function createBuilder(colors, { buttons: buttonsDecl = null, pairing = '
       return { weak, matrix: { heading: text, text, muted: text, link: text, buttonBg: text, buttonText: bgRef, buttonBorder: text, buttonAltBg: 'transparent', buttonAltText: text, icon: text, border, eyebrow: text, accent: text } };
     }
 
+    // the contrast is worked out on the colours as written; a pale tint of a saturated colour is drawn a little differently by the browser, so the opt-in pairings keep a margin (4.8)
+    const mutedMin = pairing === 'accent' ? 4.5 : 4.8;
     let muted = text;
     for (const opacity of OPACITY_STEPS) {
-      if (ratio({ color: text, opacity }, bgRef) >= 4.5) { muted = { color: text, opacity }; break; }
+      if (ratio({ color: text, opacity }, bgRef) >= mutedMin) { muted = { color: text, opacity }; break; }
     }
 
     const button = order
