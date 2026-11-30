@@ -433,7 +433,7 @@ export function createBuilder(colors, { buttons: buttonsDecl = null, pairing = '
         mode: 'solid',
         matrix: matrixFor(color, 'solid', solidBg, { solid: true }),
         // dark mode: a solid colour keeps its colour, but the white role is the page itself: it goes to the near-black of the palette (its 950 step) unless the palette declares a dark background
-        dark: matrixFor(color, 'dark', declared(color, 'dark').background ?? (color.role === 'white' && blackColor ? `${blackColor.name}-950` : solidBg), { solid: true }),
+        dark: matrixFor(color, 'dark', declared(color, 'dark').background ?? (color.role === 'white' && blackColor ? (tints === 'palette' ? blackColor.name : `${blackColor.name}-950`) : solidBg), { solid: true }),
       });
       if (color.role === 'white') continue; // a light version of white is just white
       const tintBg = `${color.name}-100`;
@@ -441,14 +441,16 @@ export function createBuilder(colors, { buttons: buttonsDecl = null, pairing = '
       const partner = tints === 'palette' && declared(color, 'light').background === undefined ? lightPartner(color) : null;
       // no lighter colour of its family in the palette: the colour itself (every background is a palette colour; the generated tints are the step styles)
       const lightBg = declared(color, 'light').background ?? partner ?? (tints === 'palette' ? color.name : tintBg);
-      const darkBg = declared(color, 'lightDark').background ?? `${color.name}-900`;
+      // dark mode of the light version, with `tints: 'palette'`: the colour itself when it is dark enough to carry white text, else the palette's black (no generated shade: a shade is a step style)
+      const paletteDark = tints === 'palette' ? (lightnessOf(color.name) === 'dark' ? color.name : blackColor?.name ?? null) : null;
+      const darkBg = declared(color, 'lightDark').background ?? paletteDark ?? `${color.name}-900`;
       list.push({
         id: `brand-${color.name}-light`,
         label: `Brand ${label} (light)`,
         colour: color.name,
         mode: 'light',
         matrix: matrixFor(color, 'light', lightBg, { solid: lightBg === color.name }),
-        dark: matrixFor(color, 'lightDark', darkBg, { solid: false }),
+        dark: matrixFor(color, 'lightDark', darkBg, { solid: darkBg === color.name }),
       });
       // `steps`: a theme per step of the colour's scale (`brand-<colour>-100`), chosen by name in the editor's Styles list; in dark mode the mirrored step (100 -> 900)
       for (const step of stepList) {

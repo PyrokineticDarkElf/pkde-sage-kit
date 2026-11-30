@@ -98,7 +98,9 @@ export function createScheme({ resolver, ratio, bestNeutral, lightnessOf, border
     const dark = lightnessOf(bgRef) === 'dark';
     const hue = p.secondary ? oklchOf(p.secondary.name)?.h ?? 0 : 0;
     const muddy = hue >= 50 && hue <= 125; // a dark shade of yellow or orange is olive or brown: not used for type
-    const headingRefs = p.secondary ? (dark ? [p.secondary.name, `${p.secondary.name}-100`, `${p.secondary.name}-200`, `${p.secondary.name}-50`] : [p.secondary.name, ...(muddy ? [] : [`${p.secondary.name}-800`, `${p.secondary.name}-900`])]) : [];
+    // palette colours first (the secondary, then the others of its family: a sky blue for a blue on black), generated shades only when none reaches 4.5:1
+    const family = p.secondary ? brandish.filter((color) => color.name !== p.secondary.name && chromatic(color) && hueGap(oklchOf(color.name)?.h ?? 0, hue) <= 45).map((color) => color.name) : [];
+    const headingRefs = p.secondary ? (dark ? [p.secondary.name, ...family, `${p.secondary.name}-100`, `${p.secondary.name}-200`, `${p.secondary.name}-50`] : [p.secondary.name, ...family, ...(muddy ? [] : [`${p.secondary.name}-800`, `${p.secondary.name}-900`])]) : [];
     const heading = first(headingRefs, bgRef, 4.5) ?? p.text; // 4.5, not 3: a heading can be a small h3 as well as a big h2
     const accent = p.accent ?? p.text; // no palette colour pops against this background: the ink itself (a white button on red, a black one on yellow) is the accent
     const apart = (ref) => (ratio(ref, p.text) ?? 21) >= 3;

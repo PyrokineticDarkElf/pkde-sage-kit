@@ -737,3 +737,7 @@
 
 /* Columns holding the coloured shape cards: a gap between the cards */
 .wp-block-columns:has(.pkde-cta--shape) { gap: clamp(1rem, 3vw, 2rem); }
+
+/* The category pill on a card's picture: the card's own colours in a themed section (it was white at 90% with a fixed grey text) */
+:is([class*="is-style-brand-"], [class*="is-style-role-"]) article > a.absolute.left-3.top-3 { background-color: color-mix(in srgb, var(--section-card-bg, #fff) 90%, transparent); color: var(--section-card-text, inherit); }
+:is([class*="is-style-brand-"], [class*="is-style-role-"]) article > a.absolute.left-3.top-3:is(:hover, :focus-visible) { background-color: var(--section-card-bg, #fff); }
