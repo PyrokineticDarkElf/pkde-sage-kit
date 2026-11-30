@@ -115,7 +115,7 @@ function slugify(value) {
 }
 
 function parseArguments() {
-  const result = { colors: [], labels: {}, colorsCsv: null, displayFont: null, sansFont: null, monoFont: null, dryRun: false, check: false };
+  const result = { colors: [], labels: {}, colorsCsv: null, displayFont: null, sansFont: null, monoFont: null, dryRun: false, check: false, explainPairing: false };
   const args = process.argv.slice(2);
 
   for (let index = 0; index < args.length; index += 1) {
@@ -137,6 +137,8 @@ function parseArguments() {
       result.sansFont = args[++index] ?? '';
     } else if (argument === '--mono-font') {
       result.monoFont = args[++index] ?? '';
+    } else if (argument === '--explain-pairing') {
+      result.explainPairing = true;
     } else if (argument === '--dry-run') {
       result.dryRun = true;
     } else if (argument === '--check') {
@@ -824,6 +826,12 @@ if (options.colors.length) {
   fail(`No palette config found at ${configPath}.`);
 }
 
+// A palette built from --color arguments keeps the existing file's output settings (the lean output and the pairing), like its fonts' neighbours below it do for shape and buttons.
+if (options.colors.length && fs.existsSync(configPath)) {
+  const existing = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+  for (const key of ['dark', 'tokens', 'pairing', 'pairs', 'avoid']) if (palette[key] === undefined && existing[key] !== undefined) palette[key] = existing[key];
+}
+
 palette.colors = ensureNeutralRoles(palette.colors);
 palette.colors = backfillStyles(palette.colors);
 
@@ -840,7 +848,32 @@ try {
   }
   const buttonsDeclaration = resolveButtonsDeclaration(palette.buttons, { resolver: createResolver(palette.colors), colors: palette.colors }, fail);
   if (palette.pairing !== undefined && !['accent', 'harmony'].includes(palette.pairing)) fail('"pairing" in config/brand-palette.json must be "accent" (the default: the accent colour first) or "harmony" (the colour that goes best with each coloured section first).');
-  const builder = createBuilder(palette.colors, { buttons: buttonsDeclaration, pairing: palette.pairing ?? 'accent' });
+  const colourNames = new Set(palette.colors.map((color) => color.name));
+  for (const key of ['pairs', 'avoid']) {
+    for (const [section, partners] of Object.entries(palette[key] ?? {})) {
+      if (!colourNames.has(section)) fail(`"${key}" in config/brand-palette.json names "${section}", which is not a colour of the palette (${[...colourNames].join(', ')}).`);
+      if (!Array.isArray(partners) || partners.some((name) => !colourNames.has(name) || name === section)) fail(`"${key}.${section}" must be a list of other colours of the palette (${[...colourNames].filter((name) => name !== section).join(', ')}).`);
+    }
+  }
+  const builder = createBuilder(palette.colors, { buttons: buttonsDeclaration, pairing: palette.pairing ?? 'accent', pairs: palette.pairs ?? {}, avoid: palette.avoid ?? {} });
+  // `--explain-pairing`: print, for every colour's section (solid and light), how each other colour scores for buttons, accents and cards, and stop. Nothing is written.
+  if (options.explainPairing) {
+    const mode = palette.pairing ?? 'accent';
+    process.stdout.write(`Pairing: ${mode}${palette.pairs ? `, pairs ${JSON.stringify(palette.pairs)}` : ''}${palette.avoid ? `, avoid ${JSON.stringify(palette.avoid)}` : ''}\n`);
+    for (const color of palette.colors) {
+      for (const [label, bgRef] of [['solid', color.name], ['light', `${color.name}-100`]]) {
+        if (label === 'light' && color.role === 'white') continue;
+        const rows = builder.pairingRows(color.name, bgRef);
+        const order = builder.pairingOrder(color.name, bgRef).map((c) => c.name);
+        process.stdout.write(`\n${color.name} (${label})${rows.every((r) => r.score === null) ? ' - a neutral section: the palette order, accent first' : ''}\n  order: ${order.join(' > ')}\n`);
+        for (const row of [...rows].sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name))) {
+          if (!order.includes(row.name)) { process.stdout.write(`  ${row.name.padEnd(16)} avoided\n`); continue; }
+          process.stdout.write(`  ${row.name.padEnd(16)} ${row.score === null ? '' : String(row.score).padStart(6)}  ${row.kind}${row.hueGap !== undefined ? `, hue ${row.hueGap} deg apart, lightness gap ${row.lightnessGap}` : ''}${(palette.pairs?.[color.name] ?? []).includes(row.name) ? '  [pairs override]' : ''}\n`);
+        }
+      }
+    }
+    process.exit(0);
+  }
   sectionThemeResult = { builder, themes: builder.themes(), buttons: buttonsDeclaration ? { declaration: buttonsDeclaration, page: builder.pageButtons() } : null };
 } catch (error) {
   fail(error.message);

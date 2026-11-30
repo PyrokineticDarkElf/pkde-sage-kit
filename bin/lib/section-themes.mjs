@@ -93,10 +93,10 @@ function normalise(spec) {
 
 /**
  * @param {Array} colors the palette
- * @param {{ buttons?: object|null, pairing?: 'accent'|'harmony' }} [options] `pairing`: 'accent' (the default) tries the palette's accent colour first, then brand, then the rest, wherever it reaches the contrast; 'harmony' orders them by how well each goes with a COLOURED section (see pairingOrder); a neutral background keeps the accent-first order. `buttons`: `buttons`: the resolved `buttons` declaration (bin/lib/buttons.mjs); with it the button roles of every section and card are OUTPUTS of one declaration
+ * @param {{ buttons?: object|null, pairing?: 'accent'|'harmony', pairs?: Record<string,string[]>, avoid?: Record<string,string[]> }} [options] `pairs` and `avoid` (palette settings, any mode): for a section of a colour, the partner colours to try first and the ones never to use. `pairing`: 'accent' (the default) tries the palette's accent colour first, then brand, then the rest, wherever it reaches the contrast; 'harmony' orders them by how well each goes with a COLOURED section (see pairingOrder); a neutral background keeps the accent-first order. `buttons`: `buttons`: the resolved `buttons` declaration (bin/lib/buttons.mjs); with it the button roles of every section and card are OUTPUTS of one declaration
  *   (a role a colour declares itself still wins), without it nothing changes.
  */
-export function createBuilder(colors, { buttons: buttonsDecl = null, pairing = 'accent' } = {}) {
+export function createBuilder(colors, { buttons: buttonsDecl = null, pairing = 'accent', pairs = {}, avoid = {} } = {}) {
   const resolver = createResolver(colors);
   const whiteColor = colors.find((color) => color.role === 'white');
   const blackColor = colors.find((color) => color.role === 'black');
@@ -116,24 +116,36 @@ export function createBuilder(colors, { buttons: buttonsDecl = null, pairing = '
    *   - brand beats accent beats the other colours by a little, so a tie goes to the palette's own order; a grey candidate goes last.
    * Only the ORDER changes: every candidate still has to reach the same contrast to be used.
    */
-  function pairingOrder(ownerName, bgRef) {
-    if (pairing !== 'harmony') return brandish;
+  /** How well each palette colour goes with a section of `ownerName` on `bgRef`: the rows pairingOrder sorts, with their parts (also what bin/theme-pairing.mjs prints). */
+  function pairingRows(ownerName, bgRef) {
     const owner = oklchOf(ownerName);
-    if (!owner || (owner.c ?? 0) < 0.03) return brandish;
-    const bgLightness = oklchOf(bgRef)?.l ?? owner.l;
+    const bgLightness = oklchOf(bgRef)?.l ?? owner?.l ?? 0.5;
     const hueGap = (a, b) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
-    const score = (color) => {
+
+    return brandish.map((color) => {
       const candidate = oklchOf(color.name);
-      if (!candidate || (candidate.c ?? 0) < 0.03) return -1;
+      const weight = color.role === 'brand' ? 1 : color.role === 'accent' ? 0.6 : 0.3;
+      if (!candidate || (candidate.c ?? 0) < 0.03) return { name: color.name, score: -1, kind: 'grey', weight };
+      if (!owner || (owner.c ?? 0) < 0.03) return { name: color.name, score: null, kind: 'neutral section', weight };
       const gap = hueGap(candidate.h ?? 0, owner.h ?? 0);
       const lightnessGap = Math.abs(candidate.l - bgLightness);
+      const kind = gap >= 120 ? (lightnessGap >= 0.15 ? 'complementary' : 'complementary at the same lightness') : gap <= 70 ? 'same family' : 'clash';
       const harmony = gap >= 120 ? (lightnessGap >= 0.15 ? 1 : 0.4) : gap <= 70 ? 0.8 : 0.25;
-      const weight = color.role === 'brand' ? 1 : color.role === 'accent' ? 0.6 : 0.3;
 
-      return 0.45 * harmony + 0.35 * Math.min(1, lightnessGap / 0.4) + 0.25 * weight;
-    };
+      return { name: color.name, kind, hueGap: Math.round(gap), lightnessGap: +lightnessGap.toFixed(2), harmony, weight, score: +(0.45 * harmony + 0.35 * Math.min(1, lightnessGap / 0.4) + 0.25 * weight).toFixed(3) };
+    });
+  }
 
-    return [...brandish].sort((a, b) => score(b) - score(a) || brandish.indexOf(a) - brandish.indexOf(b));
+  function pairingOrder(ownerName, bgRef) {
+    // 'harmony' on a coloured section: best match first; otherwise (the 'accent' pairing, or a neutral section) the palette order
+    const rows = pairing === 'harmony' ? pairingRows(ownerName, bgRef) : [];
+    const scored = rows.length && rows.every((row) => row.score !== null);
+    const base = scored ? [...brandish].sort((a, b) => rows.find((r) => r.name === b.name).score - rows.find((r) => r.name === a.name).score || brandish.indexOf(a) - brandish.indexOf(b)) : brandish;
+    // the palette's own say, whatever the mode: `avoid` colours are never used with this section, `pairs` colours come first, in the order given
+    const dropped = avoid[ownerName] ?? [];
+    const preferred = (pairs[ownerName] ?? []).map((name) => base.find((color) => color.name === name)).filter(Boolean);
+
+    return [...preferred, ...base.filter((color) => !preferred.includes(color))].filter((color) => !dropped.includes(color.name));
   }
 
   function oklchOf(name) {
@@ -201,9 +213,10 @@ export function createBuilder(colors, { buttons: buttonsDecl = null, pairing = '
     // the colours are tried in the order that suits the SECTION the surface sits in (a white card inside a yellow section pairs with the yellow, not with the white)
     const order = pairingOrder(context?.owner ?? ownerName, context?.bg ?? bgRef);
     // A section's headings and links keep the palette order; a card (it has a `context`: the section it sits in) pairs its heading, price and link with that section like its button.
-    const exacts = (context ? order : brandish).filter((color) => !(solid && color.name === ownerName)).map((color) => color.name);
+    const avoided = avoid[context?.owner ?? ownerName] ?? [];
+    const exacts = (context ? order : brandish).filter((color) => !(solid && color.name === ownerName) && !avoided.includes(color.name)).map((color) => color.name);
     const ownerShades = solid ? [] : [`${ownerName}-800`, `${ownerName}-900`];
-    const tints = brandish.flatMap((color) => (lightnessOf(bgRef) === 'dark' ? [`${color.name}-50`] : [`${color.name}-950`]));
+    const tints = brandish.filter((color) => !avoided.includes(color.name)).flatMap((color) => (lightnessOf(bgRef) === 'dark' ? [`${color.name}-50`] : [`${color.name}-950`]));
     const candidates = [...exacts, ...ownerShades, ...tints];
     const pick = (min) => candidates.find((ref) => ratio(ref, bgRef) >= min) ?? null;
 
@@ -507,7 +520,7 @@ export function createBuilder(colors, { buttons: buttonsDecl = null, pairing = '
     return out.join('\n');
   }
 
-  return { resolver, autofill, themes, check, checkAll, ratio, pageButtons, legacyThemeButtons, buttons: buttonsDecl };
+  return { resolver, autofill, themes, check, checkAll, ratio, pageButtons, legacyThemeButtons, buttons: buttonsDecl, pairingRows, pairingOrder };
 }
 
 const cssValue = (resolver, spec) => {
