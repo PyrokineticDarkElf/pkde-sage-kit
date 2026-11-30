@@ -142,12 +142,13 @@ test('`steps`: a Section style for each step of a colour\'s scale (50 to 900), r
   for (const theme of builder.themes().filter((x) => x.mode === 'step')) for (const m of [theme.matrix, theme.dark]) assert.ok(builder.ratio(m.text, m.bg) >= 4.5, `${theme.id} text`);
 });
 
-test('dark mode is a dark alternative of the colour, never plain black: a light colour goes to its 700 step, a dark one stays, the light version goes to the 900 step', () => {
+test('dark mode is a dark alternative of the colour, never plain black: a solid colour goes to its 800 step, the light version to the 900 step, black stays black', () => {
   const t = themes({ pairing: '60-30-10' });
-  assert.equal(t['brand-wps-sky'].dark.bg, 'wps-sky-700');
-  assert.equal(t['brand-wps-yellow'].dark.bg, 'wps-yellow-700');
-  assert.equal(t['brand-wps-blue'].dark.bg, 'wps-blue');
-  assert.equal(t['brand-wps-red'].dark.bg, 'wps-red');
+  assert.equal(t['brand-wps-sky'].dark.bg, 'wps-sky-800');
+  assert.equal(t['brand-wps-yellow'].dark.bg, 'wps-yellow-800');
+  assert.equal(t['brand-wps-blue'].dark.bg, 'wps-blue-800');
+  assert.equal(t['brand-wps-red'].dark.bg, 'wps-red-800');
+  assert.equal(themes({ pairing: 'harmony' })['brand-wps-blue'].dark.bg, 'wps-blue'); // the other pairings keep the colour in dark mode
   assert.equal(t['brand-wps-black'].dark.bg, 'wps-black');
   assert.equal(t['brand-wps-white'].dark.bg, 'wps-black-950');
   assert.equal(t['brand-wps-blue-light'].dark.bg, 'wps-blue-900');

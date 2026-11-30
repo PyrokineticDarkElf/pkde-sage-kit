@@ -432,9 +432,9 @@ export function createBuilder(colors, { buttons: buttonsDecl = null, pairing = '
         colour: color.name,
         mode: 'solid',
         matrix: matrixFor(color, 'solid', solidBg, { solid: true }),
-        // dark mode: a solid colour that can carry white text keeps its colour; a light one (a sky blue, a yellow) becomes its dark alternative, the 700 step of its own scale (with `tints: 'palette'`);
+        // dark mode: with `tints: 'palette'` a solid colour becomes its dark alternative, the 800 step of its own scale (black stays black);
         // the white role is the page itself: it goes to the near-black of the palette (its 950 step); a palette may declare a dark background
-        dark: matrixFor(color, 'dark', declared(color, 'dark').background ?? (color.role === 'white' && blackColor ? `${blackColor.name}-950` : tints === 'palette' && color.role !== 'black' && lightnessOf(solidBg) === 'light' ? `${color.name}-700` : solidBg), { solid: true }),
+        dark: matrixFor(color, 'dark', declared(color, 'dark').background ?? (color.role === 'white' && blackColor ? `${blackColor.name}-950` : tints === 'palette' && color.role !== 'black' ? `${color.name}-800` : solidBg), { solid: true }),
       });
       if (color.role === 'white') continue; // a light version of white is just white
       const tintBg = `${color.name}-100`;
