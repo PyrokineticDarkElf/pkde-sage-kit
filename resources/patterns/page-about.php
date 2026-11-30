@@ -9,7 +9,7 @@
  * Post Types: page
  * Description: An About page: an introduction, the story with a picture, what you stand for in three points, and a call to action. Every section is locked to its content.
  */
-echo \App\pattern_section('brand', 'light', <<<'HTML'
+echo \App\pattern_section('brand', 'solid', <<<'HTML'
 <!-- wp:sage/hero {"layout":"text","headingLevel":1,"eyebrow":"About us","heading":"Who we are and what we care about","content":"A short introduction: who you are, where you are and who you work for."} /-->
 HTML);
 echo \App\pattern_section('white', 'solid', <<<'HTML'
@@ -23,7 +23,7 @@ echo \App\pattern_section('white', 'solid', <<<'HTML'
 <!-- /wp:paragraph -->
 <!-- /wp:sage/text-and-image -->
 HTML);
-echo \App\pattern_section('brand', 'light', <<<'HTML'
+echo \App\pattern_section('white', 'solid', <<<'HTML'
 <!-- wp:sage/feature-grid {"eyebrow":"What we stand for","heading":"Our values","columns":3,"centered":true} -->
 <!-- wp:sage/feature-item {"icon":"heart","heading":"Care","text":"How you look after your customers."} /-->
 
