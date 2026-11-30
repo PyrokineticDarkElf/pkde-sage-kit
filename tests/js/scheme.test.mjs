@@ -109,3 +109,24 @@ test('neutral cards keep every card text readable and every card button shape vi
     assert.ok(builder.ratio(m.cardButtonText, m.cardButtonBg) >= 4.5, `${t.id} card button text`);
   }
 });
+
+test('`tints: "palette"` (the default of this pairing): the light version of a colour is the palette\'s own lighter colour of that family, and the generated tint is its own "tint" theme', () => {
+  const t = themes({ pairing: '60-30-10' });
+  assert.equal(t['brand-wps-blue-light'].matrix.bg, 'wps-sky');
+  assert.equal(t['brand-wps-blue-tint'].matrix.bg, 'wps-blue-100');
+  assert.equal(t['brand-wps-blue-tint'].mode, 'tint');
+  assert.equal(t['brand-wps-red-light'].matrix.bg, 'wps-red-100'); // no lighter red in the palette: the generated tint stays
+  assert.equal(t['brand-wps-red-tint'], undefined);
+  assert.equal(t['brand-wps-black-light'].matrix.bg, 'wps-gallery');
+});
+
+test('`tints: "generated"` keeps the generated tint as the light version and adds no tint theme', () => {
+  const t = themes({ pairing: '60-30-10', tints: 'generated' });
+  assert.equal(t['brand-wps-blue-light'].matrix.bg, 'wps-blue-100');
+  assert.equal(Object.keys(t).filter((id) => id.endsWith('-tint')).length, 0);
+});
+
+test('the other pairings keep the generated tints', () => {
+  assert.equal(themes({ pairing: 'harmony' })['brand-wps-blue-light'].matrix.bg, 'wps-blue-100');
+  assert.equal(themes({ pairing: 'accent' })['brand-wps-blue-light'].matrix.bg, 'wps-blue-100');
+});

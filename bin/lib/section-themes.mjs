@@ -97,7 +97,7 @@ function normalise(spec) {
  * @param {{ buttons?: object|null, pairing?: 'accent'|'harmony'|'60-30-10', ink?: { dark?: string, light?: string }, pairs?: Record<string,string[]>, avoid?: Record<string,string[]> }} [options] `pairs` and `avoid` (palette settings, any mode): for a section of a colour, the partner colours to try first and the ones never to use. `pairing`: 'accent' (the default) tries the palette's accent colour first, then brand, then the rest, wherever it reaches the contrast; 'harmony' orders them by how well each goes with a COLOURED section (see pairingOrder); a neutral background keeps the accent-first order. `buttons`: `buttons`: the resolved `buttons` declaration (bin/lib/buttons.mjs); with it the button roles of every section and card are OUTPUTS of one declaration
  *   (a role a colour declares itself still wins), without it nothing changes.
  */
-export function createBuilder(colors, { buttons: buttonsDecl = null, pairing = 'accent', pairs = {}, avoid = {}, ink = {}, cards = 'neutral', cardColours = {} } = {}) {
+export function createBuilder(colors, { buttons: buttonsDecl = null, pairing = 'accent', pairs = {}, avoid = {}, ink = {}, cards = 'neutral', cardColours = {}, tints = pairing === '60-30-10' ? 'palette' : 'generated' } = {}) {
   const resolver = createResolver(colors);
   const whiteColor = colors.find((color) => color.role === 'white');
   const blackColor = colors.find((color) => color.role === 'black');
@@ -398,7 +398,26 @@ export function createBuilder(colors, { buttons: buttonsDecl = null, pairing = '
     return merged;
   }
 
-  /** Every theme of the palette: solid and light, each with its light-mode and dark-mode matrix. */
+  /**
+   * The palette's own light colour for the light version of `color`: lighter than it by a clear step (OKLCH lightness 0.12), light itself (0.8 or more), in its colour family
+   * (hue within 45 degrees, or a neutral for a neutral), with 7:1 for the best text on it. The nearest such colour (the tint, not the near-white). null when there is none.
+   */
+  function lightPartner(color) {
+    const own = oklchOf(color.name);
+    if (!own) return null;
+    const neutral = (own.c ?? 0) < 0.03;
+    const gap = (a, b) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
+    const found = colors
+      .filter((other) => other.name !== color.name && other.role !== 'white' && other.role !== 'black')
+      .map((other) => ({ other, c: oklchOf(other.name) }))
+      .filter(({ c }) => c && c.l >= own.l + 0.12 && c.l >= 0.8 && (neutral ? (c.c ?? 0) < 0.03 : (c.c ?? 0) >= 0.03 && gap(c.h ?? 0, own.h ?? 0) <= 45))
+      .filter(({ other }) => (ratio(bestNeutral(other.name), other.name) ?? 0) >= 7)
+      .sort((a, b) => a.c.l - b.c.l)[0];
+
+    return found?.other.name ?? null;
+  }
+
+  /** Every theme of the palette: solid and light (and a tint where the palette's own light colour took the light version), each with its light-mode and dark-mode matrix. */
   function themes() {
     const list = [];
     for (const color of colors) {
@@ -414,7 +433,11 @@ export function createBuilder(colors, { buttons: buttonsDecl = null, pairing = '
         dark: matrixFor(color, 'dark', declared(color, 'dark').background ?? (color.role === 'white' && blackColor ? `${blackColor.name}-950` : solidBg), { solid: true }),
       });
       if (color.role === 'white') continue; // a light version of white is just white
-      const lightBg = declared(color, 'light').background ?? `${color.name}-100`;
+      const tintBg = `${color.name}-100`;
+      // `tints: 'palette'`: the light version of a colour is the palette's own lighter colour of that family when there is one (a sky blue for a blue), and the generated tint
+      // becomes a theme of its own (`-tint`), chosen in the editor's Styles list when a section needs it
+      const partner = tints === 'palette' && declared(color, 'light').background === undefined ? lightPartner(color) : null;
+      const lightBg = declared(color, 'light').background ?? partner ?? tintBg;
       const darkBg = declared(color, 'lightDark').background ?? `${color.name}-900`;
       list.push({
         id: `brand-${color.name}-light`,
@@ -424,6 +447,16 @@ export function createBuilder(colors, { buttons: buttonsDecl = null, pairing = '
         matrix: matrixFor(color, 'light', lightBg, { solid: false }),
         dark: matrixFor(color, 'lightDark', darkBg, { solid: false }),
       });
+      if (partner) {
+        list.push({
+          id: `brand-${color.name}-tint`,
+          label: `Brand ${label} (tint)`,
+          colour: color.name,
+          mode: 'tint',
+          matrix: matrixFor(color, 'light', tintBg, { solid: false }),
+          dark: matrixFor(color, 'lightDark', darkBg, { solid: false }),
+        });
+      }
     }
     return list;
   }
@@ -692,6 +725,8 @@ const SECTION = (ids, prefix) => `${prefix}:is(${ids.map((id) => `.is-style-${id
 export function roleIdOf(colors, theme) {
   const role = colors.find((color) => color.name === theme.colour)?.role;
   if (!['brand', 'accent', 'black', 'white'].includes(role)) return null;
+
+  if (theme.mode === 'tint') return null; // the generated tint is chosen by name, never by role
 
   return `role-${role}${theme.mode === 'light' ? '-light' : ''}`;
 }
