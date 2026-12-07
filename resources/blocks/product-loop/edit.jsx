@@ -1,11 +1,12 @@
 import { registerBlockType } from '@wordpress/blocks';
 import { useBlockProps, InspectorControls } from '@wordpress/block-editor';
-import { PanelBody, RangeControl, SelectControl, TextControl, TextareaControl, ToggleControl, Placeholder } from '@wordpress/components';
+import { PanelBody, RangeControl, SelectControl, TextControl, TextareaControl, ToggleControl } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 
 import metadata from './block.json';
 import { CategoryField, useProductCategories } from '../../js/product-category-fields.jsx';
 import { CardColourPanel } from '../../js/card-colour-panel.jsx';
+import { ServerPreview } from '../../js/server-preview.jsx';
 
 const ORDER_OPTIONS = [
   { value: 'menu_order', label: __('Shop order', 'sage') },
@@ -16,22 +17,6 @@ const ORDER_OPTIONS = [
   { value: 'title', label: __('Name', 'sage') },
   { value: 'rand', label: __('Random', 'sage') },
 ];
-
-function Preview({ attributes }) {
-  const ServerSideRender = window.wp?.serverSideRender;
-
-  if (!ServerSideRender) {
-    return <Placeholder icon="products" label={__('Product Loop', 'sage')} />;
-  }
-
-  return (
-    <ServerSideRender
-      block={metadata.name}
-      attributes={attributes}
-      EmptyResponsePlaceholder={() => <Placeholder icon="products" label={__('Product Loop', 'sage')}>{__('No products match.', 'sage')}</Placeholder>}
-    />
-  );
-}
 
 function Edit({ attributes, setAttributes }) {
   const { limit, columns, source, orderby, order, categories, excludeCategories, heading, description, viewAll, layout, viewAllTab, cardLook, headingTab } = attributes;
@@ -94,7 +79,7 @@ function Edit({ attributes, setAttributes }) {
       </InspectorControls>
 
       <div {...blockProps}>
-        <Preview attributes={attributes} />
+        <ServerPreview block={metadata.name} attributes={attributes} icon="products" label={__('Product Loop', 'sage')} empty={__('No products match.', 'sage')} />
       </div>
     </>
   );

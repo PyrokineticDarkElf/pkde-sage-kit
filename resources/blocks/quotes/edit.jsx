@@ -1,29 +1,14 @@
 import { registerBlockType } from '@wordpress/blocks';
 import { useBlockProps, InspectorControls } from '@wordpress/block-editor';
-import { PanelBody, RangeControl, SelectControl, TextControl, TextareaControl, ToggleControl, Button, Placeholder } from '@wordpress/components';
+import { PanelBody, RangeControl, SelectControl, TextControl, TextareaControl, ToggleControl, Button } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 
 import metadata from './block.json';
 import { CardColourPanel } from '../../js/card-colour-panel.jsx';
+import { ServerPreview } from '../../js/server-preview.jsx';
 
 // Testimonials (sage/quotes). The page is rendered by the server (render.php), so the editor shows the same markup through ServerSideRender;
 // the carousel's sliding is front-end JavaScript, so in the editor the slides sit side by side.
-function Preview({ attributes }) {
-  const ServerSideRender = window.wp?.serverSideRender;
-
-  if (!ServerSideRender) {
-    return <Placeholder icon="format-quote" label={__('Testimonials', 'sage')} />;
-  }
-
-  return (
-    <ServerSideRender
-      block={metadata.name}
-      attributes={attributes}
-      EmptyResponsePlaceholder={() => <Placeholder icon="format-quote" label={__('Testimonials', 'sage')}>{__('Nothing to show yet.', 'sage')}</Placeholder>}
-    />
-  );
-}
-
 function Edit({ attributes, setAttributes }) {
   const { eyebrow, heading, source, count, minRating, postType, layout, showStars, items } = attributes;
   const blockProps = useBlockProps();
@@ -78,7 +63,7 @@ function Edit({ attributes, setAttributes }) {
       </InspectorControls>
 
       <div {...blockProps}>
-        <Preview attributes={attributes} />
+        <ServerPreview block={metadata.name} attributes={attributes} icon="format-quote" label={__('Testimonials', 'sage')} empty={__('Nothing to show yet.', 'sage')} />
       </div>
     </>
   );
