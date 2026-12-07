@@ -64,6 +64,12 @@ function recent_batch(array $ids, int $exclude, int $offset, int $count): array
     return ['ids' => array_slice($ids, max(0, $offset), max(0, $count)), 'total' => count($ids)];
 }
 
+// Whether a request's Sec-Fetch-Site header marks it as the visitor's own browser acting on this site. A missing header is not accepted.
+function recent_sync_allowed(string $fetchSite): bool
+{
+    return in_array(strtolower($fetchSite), ['same-origin', 'none'], true);
+}
+
 if (! function_exists('add_action') || ! class_exists('WooCommerce')) {
     return;
 }
@@ -135,9 +141,7 @@ add_action('wc_ajax_pkde_recent', function () {
 // A logged-in visitor's list follows the account. POST only, same origin only (no nonce: a nonce is per user and would make the page per-visitor, so the
 // browser's own Sec-Fetch-Site header is the check); it stores product ids and nothing else.
 add_action('wc_ajax_pkde_recent_sync', function () {
-    $fetchSite = strtolower((string) ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? 'same-origin'));
-
-    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || ! in_array($fetchSite, ['same-origin', 'none'], true)) {
+    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || ! recent_sync_allowed((string) ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? ''))) {
         wp_send_json(['ids' => []], 400);
     }
 

@@ -7,6 +7,7 @@ require_once dirname(__DIR__, 2) . '/app/woocommerce/recently-viewed.php';
 use function App\recent_batch;
 use function App\recent_ids;
 use function App\recent_merge;
+use function App\recent_sync_allowed;
 
 $root = dirname(__DIR__, 2);
 
@@ -31,6 +32,15 @@ it('leaves the viewed product out and returns the batch with an honest total', f
         ->and(recent_batch([5], 5, 0, 5))->toBe(['ids' => [], 'total' => 0]);
 });
 
+it('accepts a sync only from the visitor\'s own browser: same-origin or a typed address, never a missing or cross-site header', function () {
+    expect(recent_sync_allowed('same-origin'))->toBeTrue()
+        ->and(recent_sync_allowed('Same-Origin'))->toBeTrue()
+        ->and(recent_sync_allowed('none'))->toBeTrue()
+        ->and(recent_sync_allowed(''))->toBeFalse()
+        ->and(recent_sync_allowed('cross-site'))->toBeFalse()
+        ->and(recent_sync_allowed('same-site'))->toBeFalse();
+});
+
 it('keeps the page the same for every visitor: an empty marker and an empty hidden box, no visitor data in the code', function () use ($root) {
     $php = file_get_contents("$root/app/woocommerce/recently-viewed.php");
     $box = file_get_contents("$root/resources/views/partials/recently-viewed.blade.php");
@@ -39,7 +49,7 @@ it('keeps the page the same for every visitor: an empty marker and an empty hidd
         ->and($box)->not->toContain('get_user', 'wc_get_product', 'WC()->')
         ->and($php)->toContain('data-pkde-recent-view="%d" data-sync-url="%s"', 'pkde_kit/recently_viewed', 'nocache_headers()')
         // the sync endpoint is POST-only and same-origin only, and stores ids and nothing else
-        ->and($php)->toContain("REQUEST_METHOD'] ?? '') !== 'POST'", 'HTTP_SEC_FETCH_SITE', "update_user_meta(get_current_user_id(), '_pkde_recently_viewed'")
+        ->and($php)->toContain("REQUEST_METHOD'] ?? '') !== 'POST'", "HTTP_SEC_FETCH_SITE'] ?? '')", "update_user_meta(get_current_user_id(), '_pkde_recently_viewed'")
         ->and($php)->not->toContain('setcookie', 'wp_create_nonce')
         ->and(file_get_contents("$root/resources/views/partials/shop-archive-body.blade.php"))->toContain('\App\recently_viewed_box()')
         ->and(kit_source("$root", 'js'))->toContain('recently-viewed.js')
