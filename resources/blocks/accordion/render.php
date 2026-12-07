@@ -21,7 +21,7 @@ if (! defined('ABSPATH')) {
  * <details>/<summary> can't receive a $themed/$cardStyle prop the way
  * accordion-layout.blade.php's heading/description can below (it's a
  * genuinely separate block instance, not a template include) — see
- * app.css's own `.pkde-section .wp-block-sage-accordion-item` rule (theme)
+ * the kit's resources/css/kit.css `.pkde-section .wp-block-sage-accordion-item` rule (theme)
  * and App\pkde_card_style_wrapper_open()'s own comment (card background)
  * for how it picks up both anyway, purely through CSS scoping/inheritance.
  *

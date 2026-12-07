@@ -1,6 +1,6 @@
 {{--
-  Round icon links to the site's social profiles (App\social_links(): the client_facebook, client_instagram, client_linkedin, client_x and
-  client_youtube options). Prints nothing when none is set. 44px targets, an aria-label per link, decorative icons. Colours follow the
+  Round icon links to the site's social profiles (App\social_links(): the profiles of Site details, Settings > Site details, with the old client_* options as
+  the fallback). Prints nothing when none is set. 44px targets, an aria-label per link, decorative icons. Colours follow the
   surrounding text (currentColor), so it sits on the dark footer or a light band alike: pass `class` to change the ring/colour. The list
   always carries the class `pkde-social-links` (and an aria-label) so a site can scope a footer rule around it, for example
   `.content-info li:not(.pkde-social-links li) a { display: inline-block }`, since its links are display:grid on purpose.

@@ -13,14 +13,13 @@
   every block using this partial renders WooCommerce's bare, unstyled
   `<ul class="products">` — no grid at all.
 
-  `loop_shop_columns` (app/woocommerce/display.php) is hardcoded to 3
-  site-wide — correct for the Shop archive, which shares its row with a
-  filter sidebar, but these blocks have no sidebar and default their own
-  `count` attribute to 4 (see each block's block.json). Left alone, that's 4
-  items forced into a 3-wide grid — an orphaned 4th card alone on its own
-  row. `.product-grid--4up` overrides the column count at the same
-  breakpoints specifically for this shared partial, without touching the
-  Shop archive's own (correctly different) column count.
+  The [products] shortcode puts WooCommerce's own `columns-N` class on the
+  list, and the grid rules in kit-shop.css are three-up at the large
+  breakpoint. These blocks have no sidebar and default their own `count`
+  attribute to 4 (see each block's block.json), so 4 items would leave an
+  orphaned 4th card alone on its own row. `.product-grid--4up` keeps this
+  shared partial at four columns whatever the shop's setting says, without
+  touching the Shop archive's own column count.
 
   Props: $query (WP_Query), $emptyMessage (string, optional),
          $cardStyle (string, optional — 'white'/'tinted'/'bold', see

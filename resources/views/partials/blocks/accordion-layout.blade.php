@@ -19,7 +19,8 @@
          --pkde-theme-content/-border the same way section-header.blade.php
          does for the loop blocks. Accordion Item itself isn't a template
          include (a genuinely separate block instance), so it can't receive
-         this prop directly — see app.css's own
+         this prop directly — see the kit's
+         resources/css/kit.css, its
          `.pkde-section .wp-block-sage-accordion-item` rule for how it picks
          up the theme anyway, purely through CSS scoping.
 --}}

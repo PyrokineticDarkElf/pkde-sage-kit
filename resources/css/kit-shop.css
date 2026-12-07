@@ -17,8 +17,9 @@
    * WooCommerce (optional — see bin/setup's "online store" prompt). Classic
    * templates only: woocommerce_enqueue_styles is disabled in app/woocommerce.php
    * so these rules are the only styling those templates get. Block-based
-   * Cart/Checkout keep WC Blocks' own default stylesheet — it isn't covered
-   * by that filter and is reasonable out of the box, so it's left alone.
+   * Cart/Checkout keep their own layout (WC Blocks' stylesheet isn't covered
+   * by that filter); cart-checkout-blocks.css only aligns their buttons, fields
+   * and summary with the shortcode pages.
    */
   .woocommerce-content .page-title {
     font-family: var(--font-display);

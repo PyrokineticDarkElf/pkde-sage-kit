@@ -17,7 +17,8 @@
 
   Collapsed by default below lg (a "Filters" toggle button expands it) so it
   doesn't push the product grid below the fold on mobile; always open above
-  lg. app/js/app.js's [data-filter-toggle] handler does the actual toggling
+  lg. The kit's shop script (resources/js/kit-shop.js) has the
+  [data-filter-toggle] handler that does the actual toggling
   — a no-op with no JS at all beyond the button just not doing anything.
 --}}
 {{-- Filters applied now, each a chip that removes just that choice, plus "Clear all". The form posts back to this same archive

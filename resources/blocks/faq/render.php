@@ -15,7 +15,7 @@ if (! defined('ABSPATH')) {
  * Theming: see accordion/render.php's own comment — same conditional
  * boxed-panel pattern (Hero/CTA's, not the loop blocks' forced-full-bleed
  * one), and Accordion Item picks up the theme/card background purely via
- * CSS scoping/inheritance (app.css's
+ * CSS scoping/inheritance (the kit's resources/css/kit.css
  * `.pkde-section .wp-block-sage-accordion-item` rule, and
  * App\pkde_card_style_wrapper_open()'s own comment).
  *

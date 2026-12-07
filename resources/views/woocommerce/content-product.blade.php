@@ -13,7 +13,7 @@
   // wc_get_template_part() has no $args parameter to pass this through in
   // this WooCommerce version). Absent entirely outside a themed loop block
   // (the Shop archive, a single product page) — 'white' there is the plain
-  // card look this always had. See app.css's .pkde-section :where(article,
+  // card look this always had. See the kit's kit.css .pkde-section :where(article,
   // .woocommerce ul.products > .product) rule for what the marker class does.
   $cardStyle = $GLOBALS['pkde_product_card_style'] ?? 'white';
   // The Tiles look of a Product Loop block (also bridged via $GLOBALS): a star on a featured product and the SKU under the title
