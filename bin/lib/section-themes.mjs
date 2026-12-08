@@ -914,9 +914,10 @@ export function buildEditorData(colors, themeList, swatches) {
     .filter((swatch) => wcagContrast(swatch.value, bgValue) >= 3 && Math.max(wcagContrast(swatch.value, whiteValue), wcagContrast(swatch.value, blackValue)) >= 4.5)
     .map((swatch) => ({ value: swatch.slug, label: swatch.name }));
   const cardButtons = { auto: buttonsOn(whiteValue, white) };
-  for (const theme of themeList) cardButtons[theme.id] = buttonsOn(resolver.value(theme.matrix.bg), theme.colour);
+  const cardThemes = themeList.filter((theme) => theme.mode !== 'step'); // a step theme has no card rule (buildCardColourCss), so it is no card colour choice
+  for (const theme of cardThemes) cardButtons[theme.id] = buttonsOn(resolver.value(theme.matrix.bg), theme.colour);
 
-  return { button: [...button].filter((slug) => slugs.has(slug)), text, compat, themeOptions: themeList.map((theme) => ({ value: theme.id, label: theme.label })), cardButtons, labelFor };
+  return { button: [...button].filter((slug) => slugs.has(slug)), text, compat, themeOptions: cardThemes.map((theme) => ({ value: theme.id, label: theme.label })), cardButtons, labelFor };
 }
 
 export function buildEditorPalettesPhp(data, editorHidden = []) {

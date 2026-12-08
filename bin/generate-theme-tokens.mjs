@@ -742,16 +742,16 @@ function validateHeader(header, colors) {
     fail(`header.theme must be one of the palette colour names (${colors.map((candidate) => candidate.name).join(', ')}); got ${JSON.stringify(theme)}.`);
   }
 
-  // A ref is NAME-STEP (a generated shade) or NAME-exact (the colour's untouched hex, see --color-NAME-exact).
-  const resolve = (ref) => {
-    const cut = ref.lastIndexOf('-');
-    const owner = colors.find((candidate) => candidate.name === ref.slice(0, cut));
-    if (!owner) return null;
-    return ref.slice(cut + 1) === 'exact' ? owner.hex : shade(owner, Number(ref.slice(cut + 1)));
+  // The same references the section themes take: NAME-STEP, NAME-exact or a bare NAME, a #hex, or transparent (nothing to measure, so skipped).
+  const resolver = createResolver(colors);
+  const resolve = (field) => {
+    const ref = colour.styles[field];
+    if (!resolver.parse(ref)) fail(`header.theme "${colour.name}": styles.${field} (${JSON.stringify(ref)}) is not a colour of the palette (use NAME-STEP such as ${colour.name}-600, NAME-exact, a colour name, a #rrggbb value or transparent).`);
+    return resolver.value(ref);
   };
-  const background = resolve(colour.styles.background);
+  const background = resolve('background');
   for (const field of ['content', 'highlight']) {
-    const foreground = resolve(colour.styles[field]);
+    const foreground = resolve(field);
     if (!background || !foreground) continue;
     const ratio = wcagContrast(foreground, background);
     if (ratio < 4.5) {
@@ -809,13 +809,15 @@ for (const color of options.colors) {
   if (label !== undefined && label.trim() !== '') color.label = label;
 }
 let palette;
+const existingFonts = options.colors.length && fs.existsSync(configPath) ? JSON.parse(fs.readFileSync(configPath, 'utf8')).fonts ?? {} : {};
 if (options.colors.length) {
+  const monoFont = options.monoFont || existingFonts.mono;
   palette = {
     colors: validatePalette(options.colors),
     fonts: {
-      display: options.displayFont || 'Poppins',
-      sans: options.sansFont || 'Inter',
-      ...(options.monoFont ? { mono: options.monoFont } : {}),
+      display: options.displayFont || existingFonts.display || 'Poppins',
+      sans: options.sansFont || existingFonts.sans || 'Inter',
+      ...(monoFont ? { mono: monoFont } : {}),
     },
   };
 } else if (fs.existsSync(configPath)) {
@@ -826,10 +828,10 @@ if (options.colors.length) {
   fail(`No palette config found at ${configPath}.`);
 }
 
-// A palette built from --color arguments keeps the existing file's output settings (the lean output and the pairing), like its fonts' neighbours below it do for shape and buttons.
+// A palette built from --color arguments keeps every other top-level setting of the existing file (pairing, editorPalette, acceptLowContrast and the rest); only the colours and, when a font flag is given, the fonts come from the run.
 if (options.colors.length && fs.existsSync(configPath)) {
   const existing = JSON.parse(fs.readFileSync(configPath, 'utf8'));
-  for (const key of ['dark', 'tokens', 'pairing', 'pairs', 'avoid', 'ink', 'cards', 'cardColours', 'tints', 'steps']) if (palette[key] === undefined && existing[key] !== undefined) palette[key] = existing[key];
+  for (const key of Object.keys(existing)) if (palette[key] === undefined && existing[key] !== undefined) palette[key] = existing[key];
 }
 
 palette.colors = ensureNeutralRoles(palette.colors);
@@ -849,10 +851,12 @@ try {
   const buttonsDeclaration = resolveButtonsDeclaration(palette.buttons, { resolver: createResolver(palette.colors), colors: palette.colors }, fail);
   if (palette.pairing !== undefined && !['accent', 'harmony', '60-30-10'].includes(palette.pairing)) fail('"pairing" in config/brand-palette.json must be "accent" (the default: the accent colour first), "harmony" (the colour that goes best with each coloured section first) or "60-30-10" (each section built from a dominant, a secondary and an accent colour).');
   const colourNames = new Set(palette.colors.map((color) => color.name));
+  // Partners are drawn from the non-neutral colours (the builder never offers black or white as a heading, link or button colour), so naming one would pass here and then do nothing.
+  const partnerNames = new Set(palette.colors.filter((color) => color.role !== 'black' && color.role !== 'white').map((color) => color.name));
   for (const key of ['pairs', 'avoid']) {
     for (const [section, partners] of Object.entries(palette[key] ?? {})) {
       if (!colourNames.has(section)) fail(`"${key}" in config/brand-palette.json names "${section}", which is not a colour of the palette (${[...colourNames].join(', ')}).`);
-      if (!Array.isArray(partners) || partners.some((name) => !colourNames.has(name) || name === section)) fail(`"${key}.${section}" must be a list of other colours of the palette (${[...colourNames].filter((name) => name !== section).join(', ')}).`);
+      if (!Array.isArray(partners) || partners.some((name) => !partnerNames.has(name) || name === section)) fail(`"${key}.${section}" must be a list of other non-neutral colours of the palette (not black or white): ${[...partnerNames].filter((name) => name !== section).join(', ')}.`);
     }
   }
   if (palette.cards !== undefined && !['neutral', 'colour'].includes(palette.cards)) fail('"cards" in config/brand-palette.json must be "neutral" (the default of the 60-30-10 pairing: white cards on a light or coloured section, near-black on a dark one) or "colour" (the section\'s secondary colour).');
@@ -984,7 +988,12 @@ let css = buildCss(palette.colors) + buildShapeCss(shape) + buildClampCss(clamp)
 const shapePhp = buildShapePhp(shape);
 const buttonsPhp = sectionThemeResult.buttons ? buildButtonsPhp(sectionThemeResult.buttons.declaration) : null; // only a site that declares `buttons` has the file
 const legacyThemeButtonsCss = sectionThemeResult.builder.legacyThemeButtons(palette.colors, POSITIONAL_ALIASES);
-const sectionThemesCss = leanSectionCss(`${buildSectionThemesCss(palette.colors)}\n${buildSectionRolesCss(palette.colors, sectionThemes, sectionThemeResult.buttons)}\n${legacyThemeButtonsCss}${buildCardColourCss(palette.colors, sectionThemes)}`, { dark: palette.dark === true });
+let sectionThemesCss;
+try {
+  sectionThemesCss = leanSectionCss(`${buildSectionThemesCss(palette.colors)}\n${buildSectionRolesCss(palette.colors, sectionThemes, sectionThemeResult.buttons)}\n${legacyThemeButtonsCss}${buildCardColourCss(palette.colors, sectionThemes)}`, { dark: palette.dark === true });
+} catch (error) {
+  fail(error.message);
+}
 if ((palette.tokens ?? 'used') === 'used') {
   css = pruneColourTokens(css, neededColourTokens(colourTokens(css), { rulesCss: sectionThemesCss, sourceText: readSourcesForTokens() }));
 }
@@ -1038,7 +1047,7 @@ if (options.check) {
   }
   process.exit(stale.length || contrastProblems.length ? 1 : 0);
 }
-if ((contrastProblems.length || contrastNotes.length) && !options.dryRun) {
+if (contrastProblems.length || contrastNotes.length) {
   process.stderr.write(`Warning, colour contrast:\n${[...contrastProblems, ...contrastNotes].map((line) => `  - ${line}`).join('\n')}\n`);
 }
 if (options.dryRun) {
