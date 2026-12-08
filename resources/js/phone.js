@@ -60,7 +60,8 @@ function dataLayerPush(event) {
 if (config) {
   const inputs = [...document.querySelectorAll('.wpcf7 input[type="tel"]')];
 
-  if (inputs.length) attach(inputs);
+  // A failed download of the picker leaves the plain phone field and the form working; the server validates the number either way.
+  if (inputs.length) attach(inputs).catch((error) => console.warn('Phone country picker not loaded:', error));
   // pkde/platform's phone-e164 module pushes generate_lead itself and says so with `lead`: then this copy stays off, so the event is never sent twice.
   if (!config.lead) document.addEventListener('wpcf7mailsent', dataLayerPush);
 }

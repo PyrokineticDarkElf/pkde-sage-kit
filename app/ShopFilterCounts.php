@@ -81,6 +81,12 @@ class ShopFilterCounts
         return (int) get_option('pkde_shop_filter_version', 1);
     }
 
+    /** Posts of any other type (pages, orders, media) never change a count: only a product's or a variation's delete, trash and restore matter. */
+    public static function isProductPost(int $postId): bool
+    {
+        return in_array(get_post_type($postId), ['product', 'product_variation'], true);
+    }
+
     public static function bumpVersion(): void
     {
         update_option('pkde_shop_filter_version', self::version() + 1, false);

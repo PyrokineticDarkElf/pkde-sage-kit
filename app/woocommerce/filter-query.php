@@ -91,8 +91,15 @@ $bumpFilterVersion = function () {
         ShopFilterCounts::bumpVersion();
     }
 };
-foreach (['save_post_product', 'save_post_product_variation', 'before_delete_post', 'trashed_post', 'untrashed_post', 'woocommerce_product_set_stock', 'woocommerce_variation_set_stock', 'woocommerce_product_set_stock_status', 'woocommerce_variation_set_stock_status', 'woocommerce_attribute_added', 'woocommerce_attribute_updated', 'woocommerce_attribute_deleted', 'update_option_woocommerce_hide_out_of_stock_items'] as $hook) {
+foreach (['save_post_product', 'save_post_product_variation', 'woocommerce_product_set_stock', 'woocommerce_variation_set_stock', 'woocommerce_product_set_stock_status', 'woocommerce_variation_set_stock_status', 'woocommerce_attribute_added', 'woocommerce_attribute_updated', 'woocommerce_attribute_deleted', 'update_option_woocommerce_hide_out_of_stock_items'] as $hook) {
     add_action($hook, $bumpFilterVersion);
+}
+foreach (['before_delete_post', 'trashed_post', 'untrashed_post'] as $hook) {
+    add_action($hook, function ($postId) use ($bumpFilterVersion) {
+        if (ShopFilterCounts::isProductPost((int) $postId)) {
+            $bumpFilterVersion();
+        }
+    });
 }
 foreach (['created_term', 'edited_term', 'delete_term'] as $hook) {
     add_action($hook, function ($termId, $ttId = 0, $taxonomy = '') use ($bumpFilterVersion) {
