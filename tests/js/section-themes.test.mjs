@@ -7,7 +7,8 @@ import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createBuilder, labelOf, WEAK_BELOW, buildSectionRolesCss } from '../../bin/lib/section-themes.mjs';
+import { createBuilder, createResolver, labelOf, WEAK_BELOW, buildSectionRolesCss } from '../../bin/lib/section-themes.mjs';
+import { resolveButtonsDeclaration } from '../../bin/lib/buttons.mjs';
 
 const generator = fileURLToPath(new URL('../../bin/generate-theme-tokens.mjs', import.meta.url));
 const neutrals = [{ name: 'black', hex: '#000000', role: 'black' }, { name: 'white', hex: '#ffffff', role: 'white' }];
@@ -629,4 +630,23 @@ test('theme:export writes one plain stylesheet: tokens on :root, the section the
   const empty = spawnSync('node', [exporter, '--theme-dir', join(r.theme, 'nothing-here'), '--out', join(r.theme, 'x.css')], { encoding: 'utf8' });
   assert.notEqual(empty.status, 0);
   assert.match(empty.stderr, /run npm run theme:generate first/);
+});
+
+test('buttons: the hover label is measured on the hover fill, so an inverted button does not read 1.00:1 and a really low hover label still fails', () => {
+  const buttons = { primary: { style: 'solid', colour: 'blush' }, secondary: { style: 'outline', colour: 'slate' }, text: { style: 'text', colour: 'slate', underline: 'blush' }, type: { case: 'upper', weight: 600, tracking: '0.12em', size: 'sm' }, hover: 'invert' };
+  const declaration = resolveButtonsDeclaration(buttons, { resolver: createResolver(sagePalette), colors: sagePalette }, (message) => { throw new Error(message); });
+  const builder = createBuilder(sagePalette, { buttons: declaration });
+  const list = builder.themes();
+  const { fails } = builder.checkAll(list);
+  // an inverted button swaps its label and fill: measured on the NORMAL fill every theme read 1.00:1. Measured on the hover fill the ratios are the real ones (this palette's blush button
+  // is a genuinely weak hover label on some sections, and says so with its true ratio)
+  assert.deepEqual(fails.filter((line) => /on hover .* measures 1\.00:1/.test(line)), [], 'an inverted hover label is not measured on the normal fill');
+  assert.ok(fails.some((line) => /on hover .* measures [2-4]\.\d\d:1 on the button's hover fill/.test(line)), 'the real ratios are reported');
+  assert.ok(list.some((theme) => theme.matrix.buttonHoverText !== undefined && theme.matrix.buttonHoverBg !== undefined), 'the themes carry the hover fill next to the hover label');
+
+  // the check still catches a hover label that is low on its own fill: the label as the normal fill (the old measurement's 1.00:1 case) on a hover fill of the same colour
+  const theme = list.find((t) => t.matrix.buttonHoverText !== undefined);
+  const broken = { ...theme.matrix, buttonHoverBg: theme.matrix.buttonHoverText };
+  const result = builder.check(theme, broken, 'light');
+  assert.ok(result.fails.some((line) => /on hover .* measures 1\.00:1 on the button's hover fill/.test(line)), result.fails.join('\n'));
 });

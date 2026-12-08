@@ -361,7 +361,7 @@ export function createBuilder(colors, { buttons: buttonsDecl = null, pairing = '
     const cardBtn = resolveButtonsFor(cardBgRef ?? bgRef, buttonsDecl, helpers, `${where}, card`);
     const p = btn.primary;
     const roles = {
-      buttonBg: p.bg, buttonText: p.text, buttonBorder: p.border, buttonHoverText: p.hoverText,
+      buttonBg: p.bg, buttonText: p.text, buttonBorder: p.border, buttonHoverText: p.hoverText, buttonHoverBg: p.hoverBg,
       buttonAltBg: btn.secondary.bg, buttonAltText: btn.secondary.text, buttonAltBorder: btn.secondary.border,
       cardButtonBg: cardBtn.primary.bg, cardButtonText: cardBtn.primary.text, cardButtonBorder: cardBtn.primary.border, cardButtonHoverText: cardBtn.primary.hoverText,
     };
@@ -494,8 +494,10 @@ export function createBuilder(colors, { buttons: buttonsDecl = null, pairing = '
     const buttonLabel = ratio(matrix.buttonText, matrix.buttonBg);
     if (buttonLabel !== null && buttonLabel + 1e-9 < THRESHOLD.buttonText) fails.push(`${where}: the button label ${show(matrix.buttonText)} measures ${buttonLabel.toFixed(2)}:1 on the button ${show(matrix.buttonBg)}; it needs 4.5:1.`);
     if (matrix.buttonHoverText !== undefined) {
-      const hoverLabel = ratio(matrix.buttonHoverText, matrix.buttonBg === 'transparent' ? matrix.bg : matrix.buttonBg);
-      if (hoverLabel !== null && hoverLabel + 1e-9 < THRESHOLD.buttonText) fails.push(`${where}: the button label on hover ${show(matrix.buttonHoverText)} measures ${hoverLabel.toFixed(2)}:1 on the button; it needs 4.5:1.`);
+      // the label sits on the HOVER fill (an inverted button swaps its label and fill, so measuring it on the normal fill reads 1.00:1); a transparent fill shows the section
+      const hoverFill = matrix.buttonHoverBg ?? matrix.buttonBg;
+      const hoverLabel = ratio(matrix.buttonHoverText, hoverFill === 'transparent' ? matrix.bg : hoverFill);
+      if (hoverLabel !== null && hoverLabel + 1e-9 < THRESHOLD.buttonText) fails.push(`${where}: the button label on hover ${show(matrix.buttonHoverText)} measures ${hoverLabel.toFixed(2)}:1 on the button's hover fill; it needs 4.5:1.`);
     }
     const altSurface = matrix.buttonAltBg === 'transparent' ? matrix.bg : matrix.buttonAltBg;
     const altLabel = ratio(matrix.buttonAltText, altSurface);
