@@ -42,7 +42,7 @@
 }
 
 /* Headings */
-:is(.wp-block-group, .wp-block-sage-section, .pkde-themed):is([class*="is-style-brand-"], [class*="is-style-role-"]):is([class*="is-style-brand-"], [class*="is-style-role-"]) :is(h1, h2, h3, h4, h5, h6):not(.pkde-eyebrow, .is-style-eyebrow):not(:where(.pkde-section, .pkde-card, article, .product, .pkde-features--cards .pkde-feature, .pkde-quotes--strip .pkde-quote, .pkde-quotes--carousel .pkde-quote, .pkde-features--people .pkde-feature, .pkde-cta--split, .pkde-cta--boxed, .pkde-cta--shape, .pkde-chip, .pkde-slide__panel, .pkde-accordion--bars summary, .pkde-accordion--bars .prose-content, .pkde-features--pictures .pkde-feature) *) {
+:is(.wp-block-group, .wp-block-sage-section, .pkde-themed):is([class*="is-style-brand-"], [class*="is-style-role-"]):is([class*="is-style-brand-"], [class*="is-style-role-"]) :is(h1, h2, h3, h4, h5, h6):not(.pkde-eyebrow, .is-style-eyebrow, .pkde-faq-group__name):not(:where(.pkde-section, .pkde-card, article, .product, .pkde-features--cards .pkde-feature, .pkde-quotes--strip .pkde-quote, .pkde-quotes--carousel .pkde-quote, .pkde-features--people .pkde-feature, .pkde-cta--split, .pkde-cta--boxed, .pkde-cta--shape, .pkde-chip, .pkde-slide__panel, .pkde-accordion--bars summary, .pkde-accordion--bars .prose-content, .pkde-features--pictures .pkde-feature) *) {
   color: var(--section-heading);
 }
 
