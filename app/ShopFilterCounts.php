@@ -130,29 +130,57 @@ class ShopFilterCounts
             $sets['stock'] = self::inStock($base);
         }
 
-        $intersect = function (string $except) use ($sets, $base): array {
-            $scope = null;
-            foreach ($sets as $source => $ids) {
-                if ($source !== $except) {
-                    $scope = $scope === null ? $ids : array_intersect_key($scope, $ids);
-                }
-            }
-
-            return $scope ?? array_fill_keys($base, true);
-        };
-
         $counts = $empty;
-        $withoutChoice = array_values(array_filter($taxonomyGroups, fn($g) => ! isset($sets[$g['source']])));
-        if ($withoutChoice) {
-            $counts = array_replace($counts, self::countTerms($withoutChoice, array_keys($intersect(''))));
-        }
-        foreach ($taxonomyGroups as $group) {
-            if (isset($sets[$group['source']])) {
-                $counts = array_replace($counts, self::countTerms([$group], array_keys($intersect($group['source']))));
-            }
+        foreach (self::countPlan(array_column($taxonomyGroups, 'source'), array_keys($sets)) as $step) {
+            $groupsOfStep = array_values(array_filter($taxonomyGroups, fn($g) => in_array($g['source'], $step['sources'], true)));
+            $counts = array_replace($counts, self::countTerms($groupsOfStep, array_keys(self::scopeFor($sets, $step['except'], $base))));
         }
 
         return $counts;
+    }
+
+    /**
+     * The products a group's counts are taken inside: the base set narrowed by the products of every ACTIVE group except `$except` (a group never narrows its own counts, so
+     * its other options stay visible), `$except` = '' being every active group. Pure: the arithmetic the shop's counts rest on.
+     *
+     * @param  array<string, array<int, mixed>>  $sets  active group source (or 'stock') => product ids as keys
+     * @param  list<int>  $base
+     * @return array<int, bool> product ids as keys
+     */
+    public static function scopeFor(array $sets, string $except, array $base): array
+    {
+        $scope = null;
+        foreach ($sets as $source => $ids) {
+            if ($source !== $except) {
+                $scope = $scope === null ? $ids : array_intersect_key($scope, $ids);
+            }
+        }
+
+        return $scope ?? array_fill_keys($base, true);
+    }
+
+    /**
+     * Which groups are counted against which scope. The groups with no choice are counted together against every active group; each active group is counted on its own
+     * against every active group but itself. Pure.
+     *
+     * @param  list<string>  $groupSources  every taxonomy group of the shop
+     * @param  list<string>  $activeSources  the groups with a choice (and 'stock' when the stock toggle is on)
+     * @return list<array{sources: list<string>, except: string}>
+     */
+    public static function countPlan(array $groupSources, array $activeSources): array
+    {
+        $plan = [];
+        $withoutChoice = array_values(array_diff($groupSources, $activeSources));
+        if ($withoutChoice !== []) {
+            $plan[] = ['sources' => $withoutChoice, 'except' => ''];
+        }
+        foreach ($groupSources as $source) {
+            if (in_array($source, $activeSources, true)) {
+                $plan[] = ['sources' => [$source], 'except' => $source];
+            }
+        }
+
+        return $plan;
     }
 
     /** The IDs of the products the grid would list for this archive with none of our choices applied. @return list<int> */
