@@ -96,3 +96,18 @@ it('a request with no filter arguments is untouched', function () {
 
     expect($r['status'])->toBe('ok')->and($r['selection'])->toBe([])->and($r['args'])->toBe(['orderby' => 'price', 'paged' => '3']);
 });
+
+it('leaves an old filter_product_cat[] array alone: it is not a filter argument, so it is neither migrated nor counted, and the URL stays canonical', function () {
+    $old = pkdeFilterRun(['filter_product_cat' => ['chairs'], 'orderby' => 'price']);
+
+    expect($old['status'])->toBe('ok')
+        ->and($old['selection'])->toBe([])
+        ->and($old['filterArgs'])->toBe([])
+        ->and($old['args'])->toBe(['filter_product_cat' => ['chairs'], 'orderby' => 'price']);
+
+    $mixed = pkdeFilterRun(['filter_product_cat' => ['chairs'], 'sage_filter_product_cat' => ['tables', 'chairs']]);
+
+    expect($mixed['status'])->toBe('redirect')
+        ->and($mixed['selection'])->toBe(['product_cat' => ['chairs', 'tables']])
+        ->and($mixed['args'])->toBe(['filter_product_cat' => ['chairs'], 'sage_filter_product_cat' => ['chairs', 'tables']]);
+});

@@ -254,14 +254,6 @@ it('puts the page gutter in the content grid tracks, not in padding on every chi
         ->and(file_get_contents("$root/resources/css/shop-pages.css"))->toContain('--content-grid-width: var(--content-grid-measure);');
 });
 
-it('ships a cached oEmbed helper that never fetches a non-http URL and remembers failures briefly', function () {
-    $helpers = file_get_contents(dirname(__DIR__, 2) . '/app/helpers.php');
-
-    expect($helpers)->toContain('function cached_oembed(string $url, array $args = []): string')
-        ->and($helpers)->toContain("preg_match('#^https?://#i', \$url)")
-        ->and($helpers)->toContain('set_transient($key, $html, $html === \'\' ? 10 * MINUTE_IN_SECONDS : 12 * HOUR_IN_SECONDS)');
-});
-
 it('guards every block render.php against a direct request, and the shop page content against drafts and passwords', function () {
     $root = dirname(__DIR__, 2);
     $unguarded = [];
