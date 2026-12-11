@@ -45,7 +45,7 @@ async function attach(inputs) {
 
     input.addEventListener('countrychange', update);
     input.addEventListener('blur', update);
-    iti.promise.then(update);
+    iti.promise.then(update).catch(() => {}); // a picker whose data fails to load leaves the plain field, already handled by the caller
     update();
   });
 }
