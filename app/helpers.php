@@ -329,7 +329,7 @@ function media_library_image(string $url, string $alt = '', array $attributes = 
         return '';
     }
 
-    $full = str_starts_with($url, '/') ? home_url($url) : $url;
+    $full = absolute_url($url);
     $id = attachment_url_to_postid($full) ?: attachment_url_to_postid(strip_image_size($full));
     $attributes = ['loading' => 'lazy', 'alt' => $alt] + $attributes;
 

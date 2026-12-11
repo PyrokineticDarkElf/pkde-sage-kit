@@ -37,7 +37,8 @@
     @endforeach
 
     @foreach (($extra ?? []) as $tile)
-      @php($tileUrl = esc_url(str_starts_with($tile['url'], '/') ? home_url($tile['url']) : $tile['url']))
+      {{-- esc_url_raw keeps a bare & in the URL; {{ }} then escapes it once (esc_url's &#038; would be escaped a second time) --}}
+      @php($tileUrl = esc_url_raw(\App\absolute_url($tile['url'])))
       <div class="pkde-tile">
         <a href="{{ $tileUrl }}" aria-hidden="true" tabindex="-1" class="pkde-tile__media">
           @if (! empty($tile['image']))
