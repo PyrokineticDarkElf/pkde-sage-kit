@@ -45,9 +45,9 @@ test('a --color run keeps every other top-level setting of the existing file: ed
 });
 
 test('a font flag still wins over the existing fonts on a --color run', () => {
-  const r = run({ palette: { fonts: { display: 'Lora', sans: 'Inter' } }, args: [...colourArgs, '--display-font', 'Fraunces'] });
+  const r = run({ palette: { fonts: { display: 'Lora', sans: 'Work Sans' } }, args: [...colourArgs, '--display-font', 'Fraunces'] });
   assert.equal(r.status, 0, r.stderr);
-  assert.deepEqual(r.config().fonts, { display: 'Fraunces', sans: 'Inter' });
+  assert.deepEqual(r.config().fonts, { display: 'Fraunces', sans: 'Work Sans' }); // the unflagged slot keeps a NON-default existing value
 });
 
 test('step themes are not offered as a card colour: no option, no card button list, and no card rule', () => {

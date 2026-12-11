@@ -992,6 +992,8 @@ let sectionThemesCss;
 try {
   sectionThemesCss = leanSectionCss(`${buildSectionThemesCss(palette.colors)}\n${buildSectionRolesCss(palette.colors, sectionThemes, sectionThemeResult.buttons)}\n${legacyThemeButtonsCss}${buildCardColourCss(palette.colors, sectionThemes)}`, { dark: palette.dark === true });
 } catch (error) {
+  // only a colour reference the palette cannot resolve is a configuration error; anything else is a bug and keeps its stack
+  if (!/^Unknown colour reference/.test(error?.message ?? '')) throw error;
   fail(error.message);
 }
 if ((palette.tokens ?? 'used') === 'used') {
