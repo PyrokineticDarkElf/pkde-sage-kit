@@ -46,30 +46,7 @@ add_action('init', function () {
 }, 20);
 
 /*
- * Product categories, tags and brands use the shop's template (archive-product), as they do in WooCommerce itself, so there are
- * no separate taxonomy templates to keep in sync. A more specific taxonomy-product_cat(-slug) view still wins. Runs before Acorn
- * turns the list into view names (its filter is at priority 10).
+ * The kit supplies the product category, tag and brand views (taxonomy-product_*), and a site's own archive-product beats them unless the site
+ * has a view of its own for that taxonomy (docs/view-folders.md). Priority 9: Acorn turns the list into view files at 10.
  */
-add_filter('taxonomy_template_hierarchy', function (array $templates): array {
-    if (is_product_taxonomy()) {
-        $at = array_search('taxonomy.php', $templates, true);
-        array_splice($templates, $at === false ? count($templates) : $at, 0, ['archive-product.php', 'shop/archive-product.php']);
-
-        // The kit's own taxonomy views sit at the end of the view finder, so they would win over a SITE's archive-product: drop them in that case.
-        $kitViews = dirname(__DIR__, 2) . '/resources/views';
-        $siteHas = function (string $view) use ($kitViews): bool {
-            $paths = function_exists('view') ? (array) view()->getFinder()->getPaths() : [];
-
-            foreach (array_diff(array_map(fn($path) => rtrim((string) $path, '/'), $paths), [$kitViews]) as $path) {
-                if (is_file("$path/$view.blade.php")) {
-                    return true;
-                }
-            }
-
-            return false;
-        };
-        $templates = site_archive_beats_kit_taxonomy($templates, $siteHas);
-    }
-
-    return $templates;
-}, 9);
+add_filter('taxonomy_template_hierarchy', fn(array $templates): array => is_product_taxonomy() ? product_term_hierarchy($templates) : $templates, 9);

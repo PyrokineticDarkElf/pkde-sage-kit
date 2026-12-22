@@ -51,11 +51,76 @@ function template_with_folders(array $templates): array
 }
 
 /**
- * A site's own `archive-product` view beats the kit's `taxonomy-product_*` views. The kit supplies `taxonomy-product_cat|tag|brand` itself, at the
- * END of the view finder, but the hierarchy names them BEFORE `archive-product`, so a site that overrides only archive-product (the shop and, as in
- * WooCommerce itself, its category pages) got the kit's plain category page instead of its own. When the site has an archive-product and has no view of
- * that taxonomy name, the taxonomy candidates are dropped, so the hierarchy reaches the site's archive-product. A taxonomy view the site does have (flat,
- * or in shop/, with or without a slug) stays and still wins. A site with no archive-product of its own is unchanged: the kit's views serve it.
+ * A view only the kit has never beats a site's own view for the same request. The kit's views are LAST in the view finder, but WordPress takes the
+ * candidates in hierarchy order before it looks at locations, so a kit view with an earlier name won: the kit's `taxonomy-product_cat` over a site's
+ * `archive-product`, the kit's `category` over a site's `blog/category`. When the site has any of the candidates, the ones only the kit has are
+ * dropped; when it has none, the list is unchanged and the kit's view serves the request. `index` does not count as a view for the request: every
+ * theme has one, so it would switch off all the kit's views.
+ *
+ * @param  list<string>  $templates  hierarchy candidates, such as `category-news.php`, `blog/category.php`
+ * @param  callable(string): bool  $siteHas  whether the site's theme (child or parent, not the kit) has that view, given a name such as `blog/category`
+ * @param  callable(string): bool  $kitHas  the same question for the kit
+ * @return list<string>
+ */
+function site_views_beat_kit_views(array $templates, callable $siteHas, callable $kitHas): array
+{
+    $view = fn(string $template): string => preg_replace('/\.php$/', '', $template);
+    $siteViews = array_filter($templates, fn($template) => $template !== 'index.php' && $siteHas($view($template)));
+
+    if ($siteViews === []) {
+        return $templates;
+    }
+
+    return array_values(array_filter($templates, fn($template) => $siteHas($view($template)) || ! $kitHas($view($template))));
+}
+
+/**
+ * site_views_beat_kit_views() against the view files on disk.
+ *
+ * @param  list<string>  $templates
+ * @param  list<string>|null  $paths  view locations, the kit's included; null reads them from the view finder
+ * @return list<string>
+ */
+function prefer_site_views(array $templates, ?array $paths = null): array
+{
+    $paths ??= function_exists('view') ? view()->getFinder()->getPaths() : [];
+    $kit = realpath(dirname(__DIR__) . '/resources/views');
+    $site = array_diff(array_map(fn($path) => realpath($path) ?: $path, $paths), [$kit]);
+    $has = fn(array $in) => fn(string $view): bool => array_filter($in, fn($path) => is_file("$path/$view.blade.php")) !== [];
+
+    return site_views_beat_kit_views($templates, $has($site), $has([$kit]));
+}
+
+/**
+ * The hierarchy of a blog category or tag. WordPress asks for `archive` in a separate, later hierarchy that it only reaches when this one finds nothing,
+ * and the kit's `category` and `tag` always answer, so the archive names join this list for a site's own archive view to be seen.
+ *
+ * @param  list<string>  $templates
+ * @param  list<string>|null  $paths  see prefer_site_views()
+ * @return list<string>
+ */
+function post_term_hierarchy(array $templates, ?array $paths = null): array
+{
+    return prefer_site_views(array_values(array_unique([...$templates, 'archive.php', 'blog/archive.php'])), $paths);
+}
+
+/**
+ * The hierarchy of a product category, tag, brand or attribute: the shop's template follows the taxonomy's own names, as in WooCommerce itself.
+ *
+ * @param  list<string>  $templates
+ * @param  list<string>|null  $paths  see prefer_site_views()
+ * @return list<string>
+ */
+function product_term_hierarchy(array $templates, ?array $paths = null): array
+{
+    $at = array_search('taxonomy.php', $templates, true);
+    array_splice($templates, $at === false ? count($templates) : $at, 0, ['archive-product.php', 'shop/archive-product.php']);
+
+    return prefer_site_views($templates, $paths);
+}
+
+/**
+ * The narrower rule the kit used before site_views_beat_kit_views(), which replaces it. Kept because a site may call it.
  *
  * @param  list<string>  $templates  hierarchy candidates, such as `taxonomy-product_cat-shoes.php`, `shop/taxonomy-product_cat.php`
  * @param  callable(string): bool  $siteHas  whether the SITE's theme (not the kit) has that view, given a name such as `shop/archive-product` (no extension)
@@ -80,4 +145,9 @@ if (! function_exists('add_filter')) {
 
 foreach (['404', 'archive', 'author', 'category', 'tag', 'taxonomy', 'date', 'home', 'frontpage', 'page', 'paged', 'search', 'single', 'singular'] as $type) {
     add_filter("{$type}_template_hierarchy", __NAMESPACE__ . '\\template_with_folders', 9);
+}
+
+// After the folder names are in the list (same priority, added later) and before Acorn.
+foreach (['category', 'tag'] as $type) {
+    add_filter("{$type}_template_hierarchy", fn(array $templates): array => post_term_hierarchy($templates), 9);
 }
