@@ -1,5 +1,6 @@
 import EmblaCarousel from 'embla-carousel';
 import Autoplay from 'embla-carousel-autoplay';
+import { syncNav, unlessDisabled } from './carousel-nav.js';
 
 /**
  * Drives the Image Carousel and Hero Slider blocks (data-carousel/-viewport/
@@ -92,8 +93,14 @@ document.querySelectorAll('[data-carousel]').forEach((root) => {
   const dots = Array.from(root.querySelectorAll('[data-carousel-dot]'));
 
   // A visitor who asked for less motion gets the next slide at once, not a slide: the second argument is Embla's "jump".
-  prevButton?.addEventListener('click', () => emblaApi.scrollPrev(prefersReducedMotion));
-  nextButton?.addEventListener('click', () => emblaApi.scrollNext(prefersReducedMotion));
+  if (prevButton) prevButton.addEventListener('click', unlessDisabled(prevButton, () => emblaApi.scrollPrev(prefersReducedMotion)));
+  if (nextButton) nextButton.addEventListener('click', unlessDisabled(nextButton, () => emblaApi.scrollNext(prefersReducedMotion)));
+
+  // At either end of a row that does not go round the arrow on that side is dimmed and does nothing (Embla's canScroll* is always true when it loops).
+  const updateNav = () => syncNav(prevButton, nextButton, emblaApi);
+
+  emblaApi.on('init', updateNav).on('select', updateNav).on('reInit', updateNav);
+  updateNav();
   dots.forEach((dot, index) => dot.addEventListener('click', () => emblaApi.scrollTo(index, prefersReducedMotion)));
 
   if (dots.length) {

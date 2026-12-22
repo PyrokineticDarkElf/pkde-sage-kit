@@ -374,6 +374,7 @@
 }
 .pkde-quotes__dots {
   display: flex;
+  flex-wrap: wrap; /* a long row of dots goes onto a second line instead of past the screen edge */
   justify-content: center;
   margin-top: 1rem;
 }
@@ -606,6 +607,7 @@
 }
 .pkde-features__dots {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
 }
 .pkde-features__dots button,
@@ -641,6 +643,9 @@
 .pkde-features__dots button:focus-visible,
 .pkde-features__arrow:focus-visible,
 .pkde-features__pause:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+/* an arrow at the end of a row that does not go round (carousel.js) */
+[data-carousel-prev][data-disabled],
+[data-carousel-next][data-disabled] { opacity: 0.4; cursor: default; }
 .pkde-features--people .pkde-feature__media img,
 .pkde-features--people .pkde-feature__media .pkde-placeholder {
   aspect-ratio: 4 / 5;

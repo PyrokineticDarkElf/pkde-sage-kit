@@ -531,3 +531,17 @@
 /* WooCommerce prints a screen-reader-text span inside every add-to-cart button's card (the "describedby" text): without its own stylesheet it takes up room */
 .screen-reader-text { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); border: 0; white-space: nowrap; }
 .screen-reader-text:focus { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip-path: none; }
+
+/* A field under 16px makes iOS Safari zoom the page in when it gets focus: the shop's own fields are 16px on a touch screen (see kit.css). */
+@media (hover: none) and (pointer: coarse) {
+  .site-search__input,
+  .shop-archive__results .woocommerce-ordering select,
+  #shop-filters :is(input[type="number"], input[type="text"], input[type="search"], select),
+  .woocommerce :is(.widget_price_filter input[type="text"], form .form-row :is(input.input-text, textarea), form.cart .quantity input),
+  .woocommerce-Reviews #respond :is(input[type="text"], input[type="email"], textarea),
+  table.cart .quantity input,
+  table.cart td.actions input#coupon_code,
+  :where(body.woocommerce-cart, body.woocommerce-checkout) :is(.wc-block-components-text-input input, .wc-block-components-textarea, .wc-blocks-components-select__select) {
+    font-size: 1rem;
+  }
+}

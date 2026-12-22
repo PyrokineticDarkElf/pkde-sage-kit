@@ -1,3 +1,4 @@
+import { copyText } from './copy-text.js';
 import './carousel.js';
 import './lightbox.js';
 import './motion.js';
@@ -62,19 +63,7 @@ document.querySelectorAll('[data-heading-copy]').forEach((button) => {
     url.hash = heading.id;
 
     try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(url.href);
-      } else {
-        const fallback = document.createElement('textarea');
-        fallback.value = url.href;
-        fallback.style.position = 'fixed';
-        fallback.style.opacity = '0';
-        document.body.append(fallback);
-        fallback.select();
-        const copied = document.execCommand('copy');
-        fallback.remove();
-        if (!copied) throw new Error('Clipboard copy failed');
-      }
+      await copyText(url.href);
 
       button.dataset.copied = 'true';
       button.setAttribute('aria-label', 'Link copied');
@@ -195,12 +184,13 @@ document.querySelectorAll('[data-share-copy]').forEach((button) => {
     const status = button.closest('.post-share')?.querySelector('[data-share-status]');
 
     try {
-      await navigator.clipboard.writeText(button.getAttribute('data-share-url') || window.location.href);
+      await copyText(button.getAttribute('data-share-url') || window.location.href);
       button.textContent = button.getAttribute('data-copied-label') || label;
       if (status) status.textContent = button.textContent;
       window.setTimeout(() => { button.textContent = label; }, 2000);
     } catch {
-      // No clipboard permission: the address is still in the browser's bar.
+      // Nothing could copy: say so, the address is still in the browser's bar.
+      if (status) status.textContent = button.getAttribute('data-failed-label') || 'Could not copy';
     }
   });
 });

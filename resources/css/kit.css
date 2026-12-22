@@ -266,6 +266,9 @@
     padding: var(--pkde-card-padding);
   }
 
+  .prose-content {
+    overflow-wrap: break-word;
+  }
   .prose-content > * + * {
     margin-top: 1em;
   }
@@ -554,6 +557,7 @@
   font-weight: 600;
   color: var(--pkde-form-submit-color, var(--color-white));
   cursor: pointer;
+  transition: background-color var(--pkde-motion-fast) var(--pkde-ease-in-out), color var(--pkde-motion-fast) var(--pkde-ease-in-out);
 }
 .wpcf7-submit:hover {
   background-color: var(--pkde-form-submit-hover-bg, var(--color-brand-700));
@@ -636,4 +640,15 @@ iframe:focus-visible {
 .is-layout-grid > .wp-block-image img {
   width: 100%;
   height: 100%;
+}
+
+/**
+ * A field under 16px makes iOS Safari zoom the page in when it gets focus. On a touch screen the form fields are 16px; a mouse keeps the smaller type.
+ * Unlayered, so it also beats the utility classes a view puts on a field.
+ */
+@media (hover: none) and (pointer: coarse) {
+  .wpcf7-form-control:not([type="submit"], [type="checkbox"], [type="radio"]),
+  .comment-form :is(input[type="text"], input[type="email"], input[type="url"], textarea) {
+    font-size: 1rem;
+  }
 }

@@ -98,6 +98,7 @@ html {
   color: var(--pkde-post-muted, var(--color-neutral-600));
   font-size: var(--pkde-post-text-size, 1.0625rem);
   line-height: var(--pkde-post-text-leading, 1.95);
+  overflow-wrap: break-word; /* a long address or link wraps instead of pushing the page sideways */
 }
 .post-body__text :where(h2, h3, h4) {
   margin: 2.5rem 0 0.75rem;
