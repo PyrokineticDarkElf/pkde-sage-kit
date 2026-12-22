@@ -31,7 +31,7 @@ export function productName(button) {
 }
 
 /** "%s added to basket." with the name put in. */
-export const addedMessage = (template, name) => (template || '%s added to basket.').replace('%s', name || '');
+export const addedMessage = (template, name) => (template || '%s added to basket.').replace('%s', () => name || '');
 
 /**
  * The product id and quantity of a plain simple-product form, or null when the form is anything else (variations, grouped products, extra fields from
@@ -62,6 +62,32 @@ export function applyFragments(doc, fragments) {
   });
 }
 
+const labels = new WeakMap(); // a plain-text button's own words while it says "Added"
+const resets = new WeakMap(); // the pending end of a button's "Added" state
+
+/**
+ * Puts a button in its "Added" state for ADDED_MS. The data attribute (the check mark in add-to-basket.css) always ends; the words are swapped only on a plain-text
+ * button, an icon button keeps its icon. A second add restarts the timer instead of leaving the first one to end the state early.
+ */
+export function showAdded(button, addedLabel, timers = globalThis) {
+  timers.clearTimeout(resets.get(button));
+  button.setAttribute('data-pkde-added', '');
+
+  if (!button.children.length && !labels.has(button)) {
+    labels.set(button, button.textContent);
+    button.textContent = addedLabel;
+  }
+
+  resets.set(button, timers.setTimeout(() => {
+    button.removeAttribute('data-pkde-added');
+
+    if (labels.has(button)) {
+      button.textContent = labels.get(button);
+      labels.delete(button);
+    }
+  }, ADDED_MS));
+}
+
 export function setBusy(button, on) {
   if (on) {
     button.setAttribute('aria-busy', 'true');
@@ -76,7 +102,6 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
   const region = () => document.querySelector('[data-pkde-atc-status]');
   const word = (name, fallback = '') => region()?.dataset[name] || fallback;
   const timers = new WeakMap();
-  const labels = new WeakMap();
 
   const say = (text) => {
     const live = region();
@@ -107,19 +132,8 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
     if (!button) return;
 
     release(button);
-    button.setAttribute('data-pkde-added', '');
+    showAdded(button, word('addedLabel', 'Added'), window);
     say(addedMessage(word('added'), productName(button)));
-
-    // The label reads "Added" for a moment when the button is plain text (an icon button keeps its icon; the check mark is CSS).
-    if (!button.children.length && !labels.has(button)) {
-      labels.set(button, button.textContent);
-      button.textContent = word('addedLabel', 'Added');
-      window.setTimeout(() => {
-        button.textContent = labels.get(button);
-        labels.delete(button);
-        button.removeAttribute('data-pkde-added');
-      }, ADDED_MS);
-    }
   };
 
   // Second clicks: swallowed before WooCommerce's handler (document, capture) while a button is busy.
