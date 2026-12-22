@@ -152,7 +152,8 @@ function quotes_for(array $attributes): array
 
     foreach ($reviews as $review) {
         $id = (int) $review->comment_post_ID;
-        $list[] = ['quote' => wp_strip_all_tags($review->comment_content), 'name' => (string) $review->comment_author, 'role' => (string) get_the_title($id), 'rating' => (int) get_comment_meta($review->comment_ID, 'rating', true), 'url' => $link ? public_product_url($id) : ''];
+        // the title carries entities (curly apostrophe, ampersand); the view escapes once
+        $list[] = ['quote' => wp_strip_all_tags($review->comment_content), 'name' => (string) $review->comment_author, 'role' => html_entity_decode((string) get_the_title($id), ENT_QUOTES | ENT_HTML5, 'UTF-8'), 'rating' => (int) get_comment_meta($review->comment_ID, 'rating', true), 'url' => $link ? public_product_url($id) : ''];
     }
 
     return $list;

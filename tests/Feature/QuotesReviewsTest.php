@@ -115,6 +115,12 @@ it('links a review to its product only when a visitor can open the page', functi
     'deleted' => [fn() => false, ''],
 ]);
 
+it('prints a product name with an apostrophe or an ampersand as the characters, not as the entities WordPress put in the title', function () {
+    $GLOBALS['pkde_post_title'] = 'Cuckoo&#8217;s &amp; Co clock';
+
+    expect(\App\quotes_for(['source' => 'reviews'])[0]['role'])->toBe('Cuckoo’s & Co clock');
+});
+
 it('gives no url, and reads no product, when the block does not link to products', function () {
     $GLOBALS['pkde_quote_products'] = [7 => quote_product()];
 
