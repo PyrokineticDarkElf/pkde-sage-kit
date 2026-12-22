@@ -266,6 +266,9 @@
     padding: var(--pkde-card-padding);
   }
 
+  .prose-content {
+    overflow-wrap: break-word;
+  }
   .prose-content > * + * {
     margin-top: 1em;
   }
