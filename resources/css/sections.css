@@ -48,6 +48,10 @@
 :is(.pkde-eyebrow, .is-style-eyebrow) + :is(h1, h2, h3, h4, h5, h6) {
   margin-block-start: 0.5rem;
 }
+/* The hero's own gap from its eyebrow is 0.75rem; the rule above is one element more specific than .pkde-hero__title and would shorten it to 0.5rem. */
+.pkde-hero__copy .pkde-eyebrow + .pkde-hero__title {
+  margin-block-start: 0.75rem;
+}
 /* A short decorative rule in the section's accent colour: <hr class="pkde-rule"> or any empty block (a width of 3rem and the thick border, both overridable) */
 .pkde-rule {
   display: block;

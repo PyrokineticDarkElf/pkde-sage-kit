@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026.12.22.1
+
+Three fixes found while sites adopted 2026.12.22. **Adopt:** `composer update pkde/sage-kit`, then `npm run build` (no theme regeneration).
+- **Faded text:** a product card's price and a themed accordion or section header description were faded to 75% on top of a colour the theme already sets, so a weak theme lost its contrast (a price at 3.4:1 where its colour alone is 5.7:1). The price is no longer faded, and a themed description uses the section's own muted colour (`--section-muted`; the older `.theme-*` sections define it as the same 75% mix, so they look the same).
+- **Card excerpts keep their typography:** the card text (post cards, related posts) printed straight quotes and hyphens where WordPress's own excerpt printed curly quotes and en dashes (`card_text()` skipped `wptexturize`); it is texturized again and printed as real characters, escaped once.
+- **Hero eyebrow gap:** the gap between a hero's eyebrow and its heading is 12px again; the 8px gap of the eyebrow style (2026.11.25.5) had reached the hero by accident. The 8px gap stays for the core Paragraph and Heading eyebrow style and the other kit blocks' eyebrows. Card titles stay cut at two lines (the card text clamp, 2026.11.25.4).
+
 ## 2026.12.22
 
 One release for everything committed since 2026.11.25.10 (27 Nov to 22 Dec). **Adopt, every site:** `composer update pkde/sage-kit`, then in the theme `npm run theme:generate` and `npm run theme:check` (the generated theme CSS and JS change, see "Generator" below), then `npm run build`. **A site that sells** must also import the shop's CSS and JS (see "Shop files"). Staging first; look at the pages listed under "Check on staging".

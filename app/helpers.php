@@ -415,6 +415,11 @@ function page_content_padding(array $blocks): string
 function card_text(string $text, ?int $words = null): string
 {
     $text = trim(html_entity_decode(wp_strip_all_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+    // WordPress's own excerpt is texturized (curly quotes, en dashes); this text is not, so do it here and turn the entities back into the characters:
+    // the views print the result with {{ }}, which escapes once. Not loaded where WordPress is not (the helper's tests).
+    if (function_exists('wptexturize')) {
+        $text = html_entity_decode(wptexturize($text), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    }
     $words ??= (int) apply_filters('pkde_kit/card_text_words', 40);
 
     return $words > 0 ? wp_trim_words($text, $words, '…') : $text;
