@@ -78,7 +78,10 @@ $wrapper_attributes = get_block_wrapper_attributes([
     <?php
     // The first hero (or slider slide) on the page is its LCP image: eager and high priority. The counter is shared with the Hero Slider.
     $hero_attributes = ['class' => 'absolute inset-0 -z-20 h-full w-full object-cover', 'sizes' => '100vw'];
-$hero_attributes += \App\next_hero_slide_number() === 1 ? ['loading' => 'eager', 'fetchpriority' => 'high'] : ['loading' => 'lazy'];
+// Only a hero that has a picture takes a number: one without would otherwise make the next hero's picture look like it is not the first.
+if ($image_id || $image_url) {
+    $hero_attributes += \App\next_hero_slide_number() === 1 ? ['loading' => 'eager', 'fetchpriority' => 'high'] : ['loading' => 'lazy'];
+}
 echo \App\block_image($image_id, $image_url, $image_alt, 'full', $hero_attributes);
 
 if (! $image_id && ! $image_url && ! empty($attributes['placeholder'])) {
