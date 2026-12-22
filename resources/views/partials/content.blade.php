@@ -12,7 +12,8 @@
 
 <article @php(post_class(trim('group relative flex flex-col ' . ($cardStyle !== 'white' ? "pkde-card-{$cardStyle}" : ''))))>
   @if ($primaryCategory)
-    <a href="{{ get_term_link($primaryCategory) }}" class="absolute left-3 top-3 z-10 rounded-(--pkde-radius-full) bg-white/90 px-3 py-1 text-[11px] font-medium text-neutral-700 backdrop-blur transition hover:bg-white hover:text-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-600">
+    {{-- Capped so a long name stops short of the Featured star and the New badge at the right (6.5rem holds both), cut with an ellipsis. --}}
+    <a href="{{ get_term_link($primaryCategory) }}" class="absolute left-3 top-3 z-10 max-w-[calc(100%-6.5rem)] truncate rounded-(--pkde-radius-full) bg-white/90 px-3 py-1 text-[11px] font-medium text-neutral-700 backdrop-blur transition hover:bg-white hover:text-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-600">
       {{ $primaryCategory->name }}
     </a>
   @endif
