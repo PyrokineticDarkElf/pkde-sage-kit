@@ -47,6 +47,7 @@
  * --pkde-clamp-quote-review lines high (default 6; the older --pkde-clamp-quote still works; `none` for no limit) and scrolls inside the card, so the whole review is
  * readable and the cards keep their height. A text that fits does not scroll. resources/js/quote-scroll.js makes a box that does scroll keyboard focusable
  * (tabindex 0, a region named "Review by <name>") and sets [data-pkde-more] while there is more below, which draws the soft fade at the bottom edge.
+ * Under the box a "Scroll for more" line says so in words, because a touch screen hides the scrollbar and the fade alone reads as cut-off text.
  * A typed testimonial (the manual and posts sources) is never limited.
  */
 .pkde-quotes--reviews .pkde-quote blockquote {
@@ -62,6 +63,29 @@
 .pkde-quotes--reviews .pkde-quote blockquote[data-pkde-more] {
   -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 1.75rem), transparent);
   mask-image: linear-gradient(to bottom, #000 calc(100% - 1.75rem), transparent);
+}
+/* Under the box, not over it: the text there is faded, and the card's background may be a picture or nothing. The line keeps its place at the end of the text
+   (hidden, not removed), so the card does not jump while it is being scrolled. --pkde-quiet is the muted colour of the card, or of the section where there is no card. */
+.pkde-quote__more {
+  display: none;
+}
+.pkde-quotes--reviews .pkde-quote blockquote[data-pkde-scrolls] + .pkde-quote__more {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: -0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.25;
+  color: var(--pkde-quiet);
+  visibility: hidden;
+}
+.pkde-quotes--reviews .pkde-quote blockquote[data-pkde-more] + .pkde-quote__more {
+  visibility: visible;
+}
+.pkde-quote__more svg {
+  flex: none;
+  width: 1em;
+  height: 1em;
 }
 .pkde-quotes--reviews .pkde-quote blockquote:focus-visible {
   outline: var(--pkde-border-thick, 2px) solid var(--section-accent, currentColor);

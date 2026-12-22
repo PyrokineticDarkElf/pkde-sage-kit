@@ -95,12 +95,12 @@ add_filter('block_editor_settings_all', function ($settings) {
 /**
  * The quotes a Quotes block shows, from its source, as a list of ['quote' => html-safe text, 'name' => string, 'role' => string, 'rating' => 0..5].
  *   reviews: approved WooCommerce product reviews at or above a rating, the same words only once (one customer often reviews two products with the same
- *            text); the "role" is the product name;
+ *            text); the "role" is the product name and "url" its page, '' when a visitor could not open it or `linkProducts` is off;
  *   posts:   a post type (the testimonial CPT of the sites that have one): the title is the name, the content the quote, the meta `role` and `rating`;
  *   manual:  the items typed into the block.
  *
  * @param  array<string,mixed>  $attributes
- * @return list<array{quote:string,name:string,role:string,rating:int}>
+ * @return list<array{quote:string,name:string,role:string,rating:int,url?:string}> `url` on the reviews source only
  */
 function quotes_for(array $attributes): array
 {
@@ -136,18 +136,39 @@ function quotes_for(array $attributes): array
     }
 
     $min = max(1, min(5, (int) ($attributes['minRating'] ?? 4)));
-    $seen = [];
+    $reviews = [];
 
     foreach (get_comments(['type' => 'review', 'status' => 'approve', 'number' => $count * 3, 'orderby' => 'comment_date_gmt', 'order' => 'DESC', 'meta_query' => [['key' => 'rating', 'value' => $min, 'compare' => '>=', 'type' => 'NUMERIC']]]) as $review) {
-        $key = md5($review->comment_author . '|' . $review->comment_content);
-        if (isset($seen[$key])) {
-            continue;
-        }
-        $seen[$key] = true;
-        $list[] = ['quote' => wp_strip_all_tags($review->comment_content), 'name' => (string) $review->comment_author, 'role' => (string) get_the_title((int) $review->comment_post_ID), 'rating' => (int) get_comment_meta($review->comment_ID, 'rating', true)];
+        $reviews[md5($review->comment_author . '|' . $review->comment_content)] ??= $review;
     }
 
-    return array_slice($list, 0, $count);
+    $reviews = array_slice(array_values($reviews), 0, $count);
+    $link = (bool) ($attributes['linkProducts'] ?? true);
+
+    if ($reviews !== []) {
+        // One round of queries for all the products instead of one per review. WooCommerce reads a product from its post, its meta and its terms (the type and the visibility are terms).
+        _prime_post_caches(array_values(array_unique(array_map(fn($review) => (int) $review->comment_post_ID, $reviews))), $link, $link);
+    }
+
+    foreach ($reviews as $review) {
+        $id = (int) $review->comment_post_ID;
+        // the title carries entities (curly apostrophe, ampersand); the view escapes once
+        $list[] = ['quote' => wp_strip_all_tags($review->comment_content), 'name' => (string) $review->comment_author, 'role' => html_entity_decode((string) get_the_title($id), ENT_QUOTES | ENT_HTML5, 'UTF-8'), 'rating' => (int) get_comment_meta($review->comment_ID, 'rating', true), 'url' => $link ? public_product_url($id) : ''];
+    }
+
+    return $list;
+}
+
+/**
+ * A product's page, or '' when a visitor could not open it or the shop hides it. Not WC_Product::is_visible(): that also says no to a product found only by search
+ * and, with one shop setting, to a sold-out one, and both still have a page. The password is read from the product, not with post_password_required(), whose
+ * answer depends on the visitor's cookie and would end up in the page cache.
+ */
+function public_product_url(int $id): string
+{
+    $product = wc_get_product($id);
+
+    return $product && $product->get_status() === 'publish' && $product->get_post_password() === '' && $product->get_catalog_visibility() !== 'hidden' ? (string) $product->get_permalink() : '';
 }
 
 /**

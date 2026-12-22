@@ -1,6 +1,6 @@
 {{--
   Testimonials. Props: $wrapper (block wrapper attributes, escaped), $layout (carousel|strip|panel), $eyebrow, $heading, $quotes (list of
-  quote/name/role/rating), $stars (show the rating). The carousel is the kit's Embla carousel (resources/js/carousel.js: data-carousel*).
+  quote/name/role/rating, and url for a review), $stars (show the rating). The carousel is the kit's Embla carousel (resources/js/carousel.js: data-carousel*).
 --}}
 @php
   $star = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>';
