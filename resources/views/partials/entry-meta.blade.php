@@ -44,6 +44,6 @@
   <span class="pkde-meta__line"><time datetime="{{ get_post_time('c', true) }}">{{ get_the_date() }}</time>@if ($metaCategory) <span aria-hidden="true">|</span> <a href="{{ get_term_link($metaCategory) }}">{{ $metaCategory->name }}</a>@endif</span>
   @if (! empty($showReadingTime))
     <span aria-hidden="true">&middot;</span>
-    <span>{{ \App\ReadingTime::forPost() }}</span>
+    <span>{{ \App\ReadingTime::forPost(null, $renderedContent ?? null) }}</span>
   @endif
 </p>

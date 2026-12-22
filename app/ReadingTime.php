@@ -16,7 +16,10 @@ class ReadingTime
     /** @var array<int, string> */
     private static array $cache = [];
 
-    public static function forPost(?WP_Post $post = null): string
+    /**
+     * @param ?string $rendered The post's `the_content` HTML when the caller already has it, so the filters run once per request.
+     */
+    public static function forPost(?WP_Post $post = null, ?string $rendered = null): string
     {
         $post = $post ?? get_post();
 
@@ -30,7 +33,10 @@ class ReadingTime
 
         // Expand blocks and content filters before counting, so embedded images
         // and rendered copy contribute to the estimate as visitors see them.
-        $content = apply_filters('the_content', $post->post_content);
+        // A post split with <!--nextpage--> hands the caller one page only, so that one is counted from the whole post_content.
+        $content = $rendered !== null && ! str_contains($post->post_content, '<!--nextpage-->')
+            ? $rendered
+            : apply_filters('the_content', $post->post_content);
         $wordCount = str_word_count(wp_strip_all_tags($content));
         $readingSeconds = ($wordCount / self::WORDS_PER_MINUTE) * MINUTE_IN_SECONDS;
 
