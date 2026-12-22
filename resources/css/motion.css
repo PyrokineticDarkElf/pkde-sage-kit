@@ -81,7 +81,7 @@
  * Entering the pressed state carries the transition, leaving it is instant.
  */
 @media (prefers-reduced-motion: no-preference) {
-  html:not(.pkde-motion-off) :is(.pkde-btn, .pkde-btn-alt, .pkde-tab, .pkde-cta__link, .wp-block-button__link, .wp-element-button, .woocommerce a.button, .woocommerce button.button, #primary-menu li.nav-cta > a):active:not(.checkout-button, #place_order, .wc-block-components-checkout-place-order-button) {
+  html:not(.pkde-motion-off) :is(.pkde-btn, .pkde-btn-alt, .pkde-tab, .pkde-cta__link, .wp-block-button__link, .wp-element-button, .wpcf7-submit, .woocommerce a.button, .woocommerce button.button, #primary-menu li.nav-cta > a):active:not(.checkout-button, #place_order, .wc-block-components-checkout-place-order-button) {
     transform: scale(var(--pkde-press));
     transition: transform var(--pkde-motion-fast) var(--pkde-ease-out);
   }

@@ -554,6 +554,7 @@
   font-weight: 600;
   color: var(--pkde-form-submit-color, var(--color-white));
   cursor: pointer;
+  transition: background-color var(--pkde-motion-fast) var(--pkde-ease-in-out), color var(--pkde-motion-fast) var(--pkde-ease-in-out);
 }
 .wpcf7-submit:hover {
   background-color: var(--pkde-form-submit-hover-bg, var(--color-brand-700));
