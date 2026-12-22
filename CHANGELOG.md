@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026.12.22.2
+
+One fix to 2026.12.22.1. **Adopt:** `composer update pkde/sage-kit`, then `npm run build` (no theme regeneration); sites on 2026.12.22.1 take it at once.
+- **Sale and New badges over the product gallery moved:** the tap-area fix of 2026.12.22.1 made a badge link on the product page `position: relative`, which let the corner offsets of `.pkde-badge`, `--sale` and `--new` apply to it: the badges sat about 13px lower and 10px to the side. A flowing badge now resets its offsets and `z-index`, so it stays where it was before 2026.12.22.1 and keeps its larger tap area. Checked in a browser on a static page with the kit's own rules (positions equal to the pre-.1 layout, tap area intact); there is no automated guard because the kit has no CSS engine in its tests and the repository's rule bars tests that read stylesheet text. Nothing else changed.
+
 ## 2026.12.22.1
 
 Five fixes found while sites adopted 2026.12.22. **Adopt:** `composer update pkde/sage-kit`, then `npm run build` (no theme regeneration). The contrast of the struck-out price and the tap area of the badges were checked in a browser on a static page with the kit's own rules, not on a site; look at a sale price and a sale badge on staging.

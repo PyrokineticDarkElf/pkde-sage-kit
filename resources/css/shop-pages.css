@@ -1187,6 +1187,8 @@ a.pkde-badge:focus-visible {
    without moving anything (the badge keeps its size; a row of them flows as before). */
 .product-badges a.pkde-badge {
   position: relative; /* the corner badges are already positioned; this keeps a flowing one in place and gives the ::after below a box to grow from */
+  z-index: auto;
+  inset: auto; /* a positioned badge would take the corner offsets of .pkde-badge, --sale and --new and move off the row */
 }
 a.pkde-badge::after {
   content: "";
