@@ -23,7 +23,7 @@ class Post extends Composer
     public function title(): string
     {
         if (! str_ends_with($this->view->name(), 'partials.page-header')) {
-            return get_the_title();
+            return self::orUntitled(get_the_title());
         }
 
         if (is_home()) {
@@ -51,7 +51,13 @@ class Post extends Composer
             return __('Not Found', 'sage');
         }
 
-        return get_the_title();
+        return self::orUntitled(get_the_title());
+    }
+
+    /** A post with no title (or only markup in it) would print an empty heading and an empty link: the card and the page header say "Untitled" instead. */
+    private static function orUntitled(string $title): string
+    {
+        return trim(wp_strip_all_tags($title)) === '' ? __('Untitled', 'sage') : $title;
     }
 
     /**
