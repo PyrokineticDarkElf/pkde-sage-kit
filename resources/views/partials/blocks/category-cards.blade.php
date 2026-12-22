@@ -15,10 +15,11 @@
       @php($imageId = get_term_meta($term->term_id, 'thumbnail_id', true))
       @php($label = trim((string) (($labels ?? [])[$term->slug] ?? '')) ?: $term->name)
       <a href="{{ get_term_link($term) }}" class="group relative block aspect-[4/3] overflow-hidden rounded-2xl bg-neutral-100">
+        {{-- The card's own caption below names the link, so the picture is decorative: an alt or a role=img label with the same words would be read twice. --}}
         @if ($imageId)
-          {!! wp_get_attachment_image($imageId, 'medium_large', false, ['alt' => $label, 'loading' => 'lazy', 'class' => 'h-full w-full object-cover pkde-zoom']) !!}
+          {!! wp_get_attachment_image($imageId, 'medium_large', false, ['alt' => '', 'loading' => 'lazy', 'class' => 'h-full w-full object-cover pkde-zoom']) !!}
         @else
-          <x-pkde-kit::placeholder-image ratio="aspect-[4/3]" label="{{ $label }}" />
+          <x-pkde-kit::placeholder-image ratio="aspect-[4/3]" label="{{ $label }}" aria-hidden="true" />
         @endif
         <div class="absolute inset-0 bg-gradient-to-t from-neutral-950/80 via-neutral-950/10 to-transparent" aria-hidden="true"></div>
         <div class="absolute inset-x-0 bottom-0 p-4">
