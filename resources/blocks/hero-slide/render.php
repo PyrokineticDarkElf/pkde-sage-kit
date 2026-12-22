@@ -36,7 +36,13 @@ $has_picture = $image_id || $image_url || ! empty($attributes['placeholder']);
 // The split layout: the picture on the left, a coloured panel on the right with the title, a category line, the text and one arrow button (a case study slide).
 if ($slide_layout === 'split') {
     $category = trim((string) ($attributes['category'] ?? ''));
-    $picture = $has_picture ? \App\block_media($image_id, $image_url, $image_alt, 'large', ['class' => 'pkde-slide__img', 'loading' => 'lazy'], ! empty($attributes['placeholder'])) : '';
+    // The first picture of the page is its LCP image whichever layout it is in, so a split slide takes a number from the same counter.
+    $picture_attributes = ['class' => 'pkde-slide__img'];
+    $picture = '';
+    if ($has_picture) {
+        $picture_attributes += \App\next_hero_slide_number() === 1 ? ['loading' => 'eager', 'fetchpriority' => 'high'] : ['loading' => 'lazy'];
+        $picture = \App\block_media($image_id, $image_url, $image_alt, 'large', $picture_attributes, ! empty($attributes['placeholder']));
+    }
     echo '<div ' . get_block_wrapper_attributes(['class' => trim('pkde-slide pkde-slide--split w-full flex-none ' . ($theme ? "theme-{$theme}" : ''))]) . '>'
         . '<div class="pkde-slide__media">' . $picture . '</div>'
         . '<div class="pkde-slide__panel">'
@@ -58,9 +64,11 @@ $wrapper_attributes = get_block_wrapper_attributes([
 // so they are lazy and low priority and stop competing with it for bandwidth. The number comes from a named
 // per-request function: a `static` here would reset for every slide (each render.php include has a fresh scope).
 $slide_attributes = ['class' => 'absolute inset-0 -z-20 h-full w-full object-cover', 'sizes' => '100vw'];
-$slide_attributes += \App\next_hero_slide_number() === 1
-    ? ['loading' => 'eager', 'fetchpriority' => 'high']
-    : ['loading' => 'lazy', 'fetchpriority' => 'low'];
+if ($image_id || $image_url) {
+    $slide_attributes += \App\next_hero_slide_number() === 1
+        ? ['loading' => 'eager', 'fetchpriority' => 'high']
+        : ['loading' => 'lazy', 'fetchpriority' => 'low'];
+}
 ?>
 <div <?php echo $wrapper_attributes; ?>>
     <?php

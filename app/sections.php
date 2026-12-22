@@ -68,6 +68,12 @@ function feature_icon(string $key, string $class = 'pkde-icon'): string
     return $icon === null ? '' : sprintf('<svg class="%s" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">%s</svg>', esc_attr_safe($class), $icon);
 }
 
+/** The heading level of a feature item. The grid prints its heading as an h2, so an item is an h3 under it; with no grid heading the items are h2, not a skipped level. */
+function feature_item_level(string $gridHeading): int
+{
+    return trim($gridHeading) !== '' ? 3 : 2;
+}
+
 /** esc_attr outside WordPress (the kit's own tests): the same escaping for the characters that matter. */
 function esc_attr_safe(string $value): string
 {

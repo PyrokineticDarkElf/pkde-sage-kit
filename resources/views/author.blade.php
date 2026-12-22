@@ -29,7 +29,7 @@
       @endif
 
       @if ($website)
-        <a href="{{ esc_url($website) }}" class="mt-4 inline-block text-sm font-semibold uppercase tracking-wide text-neutral-900 hover:text-neutral-600">
+        <a href="{{ esc_url_raw($website) }}" class="mt-4 inline-block text-sm font-semibold uppercase tracking-wide text-neutral-900 hover:text-neutral-600">
           {{ __('Visit website', 'sage') }} &rarr;
         </a>
       @endif

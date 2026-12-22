@@ -9,7 +9,7 @@
     @endif
     <p class="pkde-cta-band__text">{!! wp_kses_post($text) !!}</p>
     @if ($buttonText !== '' && $buttonUrl !== '')
-      <a href="{{ esc_url($buttonUrl) }}" class="pkde-btn">{{ $buttonText }}</a>
+      <a href="{{ esc_url_raw($buttonUrl) }}" class="pkde-btn">{{ $buttonText }}</a>
     @endif
   </div>
 </div>

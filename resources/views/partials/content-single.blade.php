@@ -6,7 +6,8 @@
 --}}
 <article @php(post_class('h-entry'))>
   @php($post = get_post())
-  @php($toc = \App\TableOfContents::fromContent(apply_filters('the_content', get_the_content())))
+  @php($rendered = apply_filters('the_content', get_the_content()))
+  @php($toc = \App\TableOfContents::fromContent($rendered))
   @php($show = fn (string $section) => \App\single_show($section, $post))
   @php(do_action('pkde_kit/single_before_hero', $post))
 
@@ -23,7 +24,7 @@
     @if ($show('meta'))
       @php(do_action('pkde_kit/single_before_meta', $post))
       <div class="post-header__meta">
-        @include('pkde-kit::partials.entry-meta', ['showReadingTime' => true])
+        @include('pkde-kit::partials.entry-meta', ['showReadingTime' => true, 'renderedContent' => $rendered])
       </div>
       @php(do_action('pkde_kit/single_after_meta', $post))
     @endif

@@ -15,6 +15,9 @@
     "icons"
   ],
   "textdomain": "sage",
+  "providesContext": {
+    "sage/featureGridHeading": "heading"
+  },
   "attributes": {
     "eyebrow": {
       "type": "string",
