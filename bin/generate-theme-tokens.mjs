@@ -762,7 +762,14 @@ function validateHeader(header, colors) {
   return { theme: colour.name };
 }
 
-function buildHeaderOptions(header) {
+/**
+ * `light` is the header's background as a hex, for the browser bar (app/theme-color.php). No dark value: the header wears the older .theme-{name}
+ * class, which has no dark-mode rule, so it keeps this colour under `.dark`; the Brand themes' dark backgrounds are not the header's.
+ */
+function buildHeaderOptions(header, colors) {
+  const background = header && createResolver(colors).value(colors.find((color) => color.name === header.theme).styles.background);
+  const entries = header ? [`'theme' => '${header.theme}'`, ...(background ? [`'light' => '${formatHex(background)}'`] : [])] : [];
+
   return `<?php
 
 /**
@@ -770,7 +777,7 @@ function buildHeaderOptions(header) {
  * Do not edit directly. Read by app/View/Composers/App.php (the site header's section theme).
  */
 
-return ${header ? `['theme' => '${header.theme}']` : '[]'};
+return [${entries.join(', ')}];
 `;
 }
 
@@ -1004,7 +1011,7 @@ const editorData = buildEditorData(palette.colors, sectionThemes, paletteSwatche
 const editorPalettesPhp = buildEditorPalettesPhp(editorData, keepSwatches.filter((swatch) => !swatch.editorVisible).map((swatch) => swatch.slug));
 const sectionCompatJs = buildSectionCompatJs(editorData);
 const themeOptions = buildThemeOptions(palette.colors);
-const headerOptions = buildHeaderOptions(header);
+const headerOptions = buildHeaderOptions(header, palette.colors);
 // --check compares the parsed palette, not the text, so a tool that re-saves theme.json in another layout (json.dump, an editor's
 // formatter) does not fail it; only generating needs the layout withPalette() looks for.
 // A site that curates its editor palette by hand sets "editorPalette": false in config/brand-palette.json: theme.json is then left alone
