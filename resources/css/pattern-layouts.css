@@ -548,6 +548,13 @@
 .pkde-features--pictures .pkde-feature:is(:hover, :focus-within) .pkde-feature__text { opacity: 1; }
 .pkde-features--label-bar .pkde-feature:is(:hover, :focus-within) .pkde-feature__title { background: transparent; }
 @media (prefers-reduced-motion: reduce) { .pkde-features--pictures .pkde-feature::after, .pkde-features--pictures .pkde-feature__text { transition: none; } }
+/* A touch screen has no hover, so the text a picture tile reveals on hover is shown all the time (the centred label has no text to reveal and keeps its picture). */
+@media (hover: none) {
+  .pkde-features--pictures:not(.pkde-features--label-centre) .pkde-feature::after,
+  .pkde-features--pictures:not(.pkde-features--label-centre) .pkde-feature__text { opacity: 1; }
+  .pkde-features--pictures.pkde-features--pictures.pkde-features--pictures:not(.pkde-features--label-centre) .pkde-feature__title { color: var(--pkde-panel-fg, var(--section-card-text, #fff)); }
+  .pkde-features--label-bar .pkde-feature__title { background: transparent; }
+}
 
 /* Feature grid, Range: pictures with a title, a line of text and a small arrow link, in a carousel; the arrows sit beside the row (in the page's side margins), no dots by default */
 .pkde-features--range { container-type: inline-size; position: relative; }
