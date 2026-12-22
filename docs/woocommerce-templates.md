@@ -16,11 +16,12 @@ on by default and just needed seed data with something to show.
 
 **What did need new templates:**
 
-- `archive-product.blade.php`: **every** product archive: the shop, product categories, tags and brands.
-  `app/woocommerce/template-resolution.php` routes the three taxonomies to it through one
-  `taxonomy_template_hierarchy` filter (priority 9, before Acorn); there are no separate
-  `taxonomy-product_*` templates any more (a more specific `taxonomy-product_cat-<slug>.blade.php` would still
-  win). The plain shop is the Shop page's own content (`App\View\Composers\ProductArchive`): the **Shop
+- `archive-product.blade.php`: the shop, and any product archive without a view of its own. The kit also supplies
+  `taxonomy-product_cat`, `taxonomy-product_tag` and `taxonomy-product_brand`. A site's own `archive-product` beats
+  those three, so it serves product categories, tags and brands too, unless the site has its own view for that
+  taxonomy (`taxonomy-product_cat.blade.php`, or `taxonomy-product_cat-<slug>.blade.php` for one term). The rule is one
+  `taxonomy_template_hierarchy` filter in `app/woocommerce/template-resolution.php` (priority 9, before Acorn); see
+  [view-folders.md](view-folders.md#a-sites-own-view-beats-the-kits). The plain shop is the Shop page's own content (`App\View\Composers\ProductArchive`): the **Shop
   products** block (`sage/shop-products`) prints the live archive (filters, sorting, pages) where it sits in the
   page, and the archive is appended after the content when the block is missing, so the shop always lists
   products. Every other archive uses `partials/shop-archive.blade.php` (title, notices, the term's description in a closed toggle) and
