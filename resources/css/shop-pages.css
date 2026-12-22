@@ -316,6 +316,10 @@ html[data-pkde-view="list"] .woocommerce ul.products li.product.pkde-product-car
   font-weight: 500;
   color: var(--pkde-shop-ink, var(--color-neutral-950));
 }
+/* No forms plugin styles the filter checkboxes, so the browser's own tick takes the brand colour. */
+#shop-filters input[type=checkbox] {
+  accent-color: var(--pkde-shop-accent, var(--color-brand-600));
+}
 /* The filters never outgrow the screen: long lists scroll inside their card, and the column floats only where it fits (--pkde-shop-sticky-top is the
    height of the site's sticky header plus a gap). */
 /* The 2px of vertical padding is not decoration: a line of text can reach past its line box (the font's ascent and descent are taller than the 20px

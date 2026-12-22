@@ -77,7 +77,7 @@
       @elseif ($group['type'] === 'toggle')
         <div class="rounded-2xl border-(length:--pkde-border-thin) border-neutral-200 p-5">
           <label class="flex cursor-pointer items-center gap-2.5 text-sm text-neutral-700 transition hover:text-neutral-950">
-            <input type="checkbox" name="{{ \App\ShopFilters::queryKey('stock') }}" value="1" @checked(\App\ShopFilters::inStockOnly()) class="h-4 w-4 shrink-0 rounded-sm border-neutral-300 text-neutral-950 focus:ring-neutral-950">
+            <input type="checkbox" name="{{ \App\ShopFilters::queryKey('stock') }}" value="1" @checked(\App\ShopFilters::inStockOnly()) class="h-4 w-4 shrink-0 rounded-sm border-neutral-300">
             <span>{{ $group['label'] }}</span>
           </label>
         </div>

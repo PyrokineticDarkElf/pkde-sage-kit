@@ -136,7 +136,7 @@ Markup (BEM, so a site targets it without the `woocommerce` class, which the lis
 | `--pkde-shop-line` | rules, borders of the toggle, panels, sort and pagination | `--color-neutral-200` |
 | `--pkde-shop-muted` | the term text and the result count | `--color-neutral-600` |
 | `--pkde-shop-ink` | text of the sort and pagination, the current page | `--color-neutral-950` |
-| `--pkde-shop-accent` | the + / - mark and the filters heading | `--color-brand-700` |
+| `--pkde-shop-accent` | the + / - mark, the filters heading and the filter checkboxes | `--color-brand-700` |
 | `--pkde-shop-surface` | background of the sort, pills and filter panels | `--color-white` |
 | `--pkde-shop-radius` | sort, pagination and view buttons | `999px` |
 | `--pkde-shop-panel-radius` | the filter panels | `20px` |
