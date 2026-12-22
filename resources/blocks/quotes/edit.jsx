@@ -10,7 +10,7 @@ import { ServerPreview } from '../../js/server-preview.jsx';
 // Testimonials (sage/quotes). The page is rendered by the server (render.php), so the editor shows the same markup through ServerSideRender;
 // the carousel's sliding is front-end JavaScript, so in the editor the slides sit side by side.
 function Edit({ attributes, setAttributes }) {
-  const { eyebrow, heading, source, count, minRating, postType, layout, showStars, items } = attributes;
+  const { eyebrow, heading, source, count, minRating, postType, layout, showStars, linkProducts, items } = attributes;
   const blockProps = useBlockProps();
   const setItem = (index, patch) => setAttributes({ items: items.map((item, at) => (at === index ? { ...item, ...patch } : item)) });
 
@@ -43,6 +43,7 @@ function Edit({ attributes, setAttributes }) {
           />
           <RangeControl label={__('How many', 'sage')} min={1} max={24} value={count} onChange={(value) => setAttributes({ count: value })} />
           {source === 'reviews' && <RangeControl label={__('Lowest star rating shown', 'sage')} min={1} max={5} value={minRating} onChange={(value) => setAttributes({ minRating: value })} />}
+          {source === 'reviews' && <ToggleControl label={__('Link to the product', 'sage')} checked={!!linkProducts} onChange={(value) => setAttributes({ linkProducts: value })} />}
           {source === 'posts' && <TextControl label={__('Post type (its name, e.g. testimonial)', 'sage')} value={postType} onChange={(value) => setAttributes({ postType: value })} />}
         </PanelBody>
         {source === 'manual' && (

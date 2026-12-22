@@ -319,6 +319,19 @@
   font-weight: 600;
   color: var(--pkde-ink);
 }
+/* The product a review is about. Four classes, so that neither a site's own link colour nor the section theme's (one large quote sits straight on the section) replaces the caption's colour. */
+.pkde-block .pkde-quote .pkde-quote__role .pkde-quote__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.5rem;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.pkde-block .pkde-quote .pkde-quote__role .pkde-quote__link:focus-visible {
+  outline: var(--pkde-border-thick, 2px) solid currentColor;
+  outline-offset: 2px;
+}
 .pkde-block .pkde-stars {
   display: inline-flex;
   gap: 0.15rem;

@@ -48,6 +48,10 @@
       "type": "boolean",
       "default": true
     },
+    "linkProducts": {
+      "type": "boolean",
+      "default": true
+    },
     "items": {
       "type": "array",
       "items": {

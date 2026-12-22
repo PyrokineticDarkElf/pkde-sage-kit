@@ -9,6 +9,10 @@ use function App\form_shortcode;
 if (! function_exists('get_posts')) {
     function get_posts(array $args): array
     {
+        if (($args['post_type'] ?? '') === 'testimonial') {
+            return $GLOBALS['pkde_quote_posts'] ?? [];
+        }
+
         $GLOBALS['formKeyQueries'][] = $args;
 
         return ($args['meta_key'] ?? '') === '_pkde_form_key' ? (array) ($GLOBALS['formKeyForms'][$args['meta_value']] ?? []) : [];
