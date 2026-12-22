@@ -2,9 +2,11 @@
 
 ## 2026.12.22.1
 
-Three fixes found while sites adopted 2026.12.22. **Adopt:** `composer update pkde/sage-kit`, then `npm run build` (no theme regeneration).
+Five fixes found while sites adopted 2026.12.22. **Adopt:** `composer update pkde/sage-kit`, then `npm run build` (no theme regeneration). The contrast of the struck-out price and the tap area of the badges were checked in a browser on a static page with the kit's own rules, not on a site; look at a sale price and a sale badge on staging.
 - **Faded text:** a product card's price and a themed accordion or section header description were faded to 75% on top of a colour the theme already sets, so a weak theme lost its contrast (a price at 3.4:1 where its colour alone is 5.7:1). The price is no longer faded, and a themed description uses the section's own muted colour (`--section-muted`; the older `.theme-*` sections define it as the same 75% mix, so they look the same).
 - **Card excerpts keep their typography:** the card text (post cards, related posts) printed straight quotes and hyphens where WordPress's own excerpt printed curly quotes and en dashes (`card_text()` skipped `wptexturize`); it is texturized again and printed as real characters, escaped once.
+- **Struck-out price:** the old price in a sale (`.price del`) was drawn in `neutral-400`, 2.5:1 on white; it is `neutral-600` (7.8:1 on white, 7.2:1 on a light card). In a themed card the price already took the card's heading colour. The Centred product look no longer fades the old price to 50% on top of that colour. The live search dropdown's old price (75%) is unchanged.
+- **Sale and New badges that are links** (the shop, a product page) were about 20px high, under the 24px a tap target needs. Each link now answers to a 0.25rem margin around it (an invisible `::after`), so the tap area is about 28px high and nothing moves.
 - **Hero eyebrow gap:** the gap between a hero's eyebrow and its heading is 12px again; the 8px gap of the eyebrow style (2026.11.25.5) had reached the hero by accident. The 8px gap stays for the core Paragraph and Heading eyebrow style and the other kit blocks' eyebrows. Card titles stay cut at two lines (the card text clamp, 2026.11.25.4).
 
 ## 2026.12.22

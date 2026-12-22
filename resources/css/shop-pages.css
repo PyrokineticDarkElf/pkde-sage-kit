@@ -1183,6 +1183,16 @@ a.pkde-badge:focus-visible {
 .product-badges .pkde-badge {
   position: static;
 }
+/* A badge that is a link is about 20px high, under the 24px a tap target needs: an invisible margin of the link grows the area it answers to
+   without moving anything (the badge keeps its size; a row of them flows as before). */
+.product-badges a.pkde-badge {
+  position: relative; /* the corner badges are already positioned; this keeps a flowing one in place and gives the ::after below a box to grow from */
+}
+a.pkde-badge::after {
+  content: "";
+  position: absolute;
+  inset: -0.25rem;
+}
 
 /* The product card's picture fills its square; a site whose pictures should not be cropped (clocks, jewellery on white) sets --pkde-card-image-fit: contain. */
 .pkde-product-card__media img {

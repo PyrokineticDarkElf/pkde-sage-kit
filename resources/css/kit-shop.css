@@ -85,7 +85,7 @@
     text-decoration: none;
   }
   .woocommerce .price del {
-    color: var(--color-neutral-400);
+    color: var(--color-neutral-600); /* neutral-400 read 2.5:1 on white: the struck price is still text */
   }
 
   .woocommerce .button,

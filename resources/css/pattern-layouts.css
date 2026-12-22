@@ -402,7 +402,7 @@
 .pkde-products--centred .pkde-badge--sale { top: 0; right: 0; left: auto; padding: 0.7rem 0.95rem; border-radius: 0 0 0 var(--pkde-radius-md, 0.75rem); background: var(--section-button-bg, #c1121f); color: var(--section-button-text, #fff); font-size: 0.9375rem; font-weight: 800; letter-spacing: 0.02em; text-transform: uppercase; line-height: 1; }
 .pkde-products--centred .pkde-product-card__title a { color: var(--section-heading, inherit); font-weight: 700; } /* on the section itself: the section's heading colour */
 .pkde-products--centred .pkde-product-card__body > div.text-sm { font-size: 1.5rem; font-weight: 800; line-height: 1.2; opacity: 1; color: var(--section-heading, inherit); }
-.pkde-products--centred .price del { margin-inline-start: 0.4rem; font-size: 0.85em; font-weight: 600; opacity: 0.5; }
+.pkde-products--centred .price del { margin-inline-start: 0.4rem; font-size: 0.85em; font-weight: 600; }
 .pkde-products--centred .price ins { text-decoration: none; }
 .pkde-products--centred.pkde-products--centred.pkde-products--centred.pkde-products--centred.pkde-products--centred .pkde-product-actions :is(a.button, button.button) { display: block; width: 100%; padding: 0.9rem 1rem; border-radius: 999px; background: var(--section-button-bg, #1f7a4d); color: var(--section-button-text, #fff); border-color: transparent; text-align: center; font-weight: 700; }
 
