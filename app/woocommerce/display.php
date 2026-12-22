@@ -115,7 +115,7 @@ add_action('woocommerce_single_product_summary', function () {
         is_wp_error($tags) ? [] : ($tags ?: []),
     );
 
-    echo view('pkde-kit::partials.term-pills', ['terms' => $terms])->render();
+    echo filter_product_meta(view('pkde-kit::partials.term-pills', ['terms' => $terms])->render(), $product);
 }, 6);
 
 // partials/page-header.blade.php uses get_the_archive_title(), which prefixes

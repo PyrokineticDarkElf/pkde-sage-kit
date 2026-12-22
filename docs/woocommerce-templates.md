@@ -163,6 +163,8 @@ Markup (BEM, so a site targets it without the `woocommerce` class, which the lis
 The toggle is printed once, above the layout; the copy WooCommerce would print inside the product list is removed there. A site view that calls
 `woocommerce_content()` without these partials still gets the toggle inside the list (`App\term_toggle()`).
 
+The category and tag pills under a product's title go through the `pkde_kit/product_meta` filter (`string $html`, `WC_Product $product`): return other HTML to replace them, or `''` to remove the line, without `remove_all_actions`. The default is the pills as the kit prints them.
+
 ## Sale and New badges, and the category tile image
 
 `partials/product-badges` is the one place the Sale and New badges are drawn: the kit's card includes it, and a site's own card includes it too

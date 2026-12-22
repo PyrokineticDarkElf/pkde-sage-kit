@@ -26,6 +26,7 @@ if (! class_exists('WooCommerce')) {
 require_once __DIR__ . '/woocommerce/importer.php';
 require_once __DIR__ . '/woocommerce/template-resolution.php';
 require_once __DIR__ . '/woocommerce/filter-query.php';
+require_once __DIR__ . '/woocommerce/product-meta.php';
 require_once __DIR__ . '/woocommerce/display.php';
 require_once __DIR__ . '/woocommerce/view-toggle.php';
 require_once __DIR__ . '/woocommerce/cart-count.php';
