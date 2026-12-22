@@ -1,5 +1,6 @@
 import { copyText } from './copy-text.js';
 import './carousel.js';
+import './dialog.js';
 import './lightbox.js';
 import './motion.js';
 import './phone.js';
@@ -101,40 +102,6 @@ if (navToggle) {
     });
   }
 }
-
-// Generic modal. Any [data-modal-trigger="id"] opens the element #id; a [data-modal-close] inside it, a click on the backdrop
-// (the #id element itself) or Escape closes it. Focus moves into the dialog when it opens and returns to the trigger when it
-// closes, and the page behind does not scroll. The markup is the site's: give the #id element role="dialog", aria-modal="true"
-// and an accessible name (aria-label or aria-labelledby), the classes `hidden fixed inset-0 z-50 items-center justify-center`
-// and a [data-modal-close] button. Both "hidden" and "flex" are toggled together: a modal needs display:flex to centre.
-document.querySelectorAll('[data-modal-trigger]').forEach((trigger) => {
-  const modal = document.getElementById(trigger.getAttribute('data-modal-trigger'));
-
-  if (!modal) return;
-
-  const openModal = () => {
-    modal.classList.remove('hidden');
-    modal.classList.add('flex');
-    document.body.classList.add('overflow-hidden');
-    (modal.querySelector('[autofocus], input, select, textarea, a[href], button:not([data-modal-close])') ?? modal.querySelector('[data-modal-close]') ?? modal).focus?.();
-  };
-
-  const closeModal = () => {
-    modal.classList.add('hidden');
-    modal.classList.remove('flex');
-    document.body.classList.remove('overflow-hidden');
-    trigger.focus();
-  };
-
-  trigger.addEventListener('click', openModal);
-  modal.querySelectorAll('[data-modal-close]').forEach((button) => button.addEventListener('click', closeModal));
-  modal.addEventListener('click', (event) => {
-    if (event.target === modal) closeModal();
-  });
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && !modal.classList.contains('hidden')) closeModal();
-  });
-});
 
 // Header search, opt-in (partials/header-search.blade.php): the search icon opens a panel under the bar (the menu panel closes first), the
 // cursor goes into its field, and Escape closes it again and returns focus to the icon.

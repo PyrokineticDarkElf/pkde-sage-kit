@@ -9,8 +9,7 @@ if (! defined('ABSPATH')) {
  * are handled by Embla (resources/js/carousel.js) — see that file's own
  * comment for why this moved off the earlier hand-rolled CSS-scroll-snap
  * version (no real loop, imprecise jump distance, no drag). The optional
- * lightbox on each slide is resources/js/lightbox.js, a separate hand-rolled
- * (no library) overlay — see that file's own comment.
+ * lightbox on each slide is resources/js/lightbox.js.
  *
  * Slide spacing deliberately isn't a CSS `gap` on the track — Embla's own
  * distance math (how far to move the track per slide/drag) is driven by

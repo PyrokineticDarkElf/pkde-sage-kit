@@ -11,7 +11,7 @@ The shared theme code of every PKDE WordPress site, as an Acorn package. Public,
 | `src/KitServiceProvider.php` | registers the `pkde-kit` view namespace, the anonymous components `<x-pkde-kit::...>`, the legacy view fallback and the composers; discovered by Acorn (`extra.acorn.providers`) |
 | `resources/blocks/` | every native block (`block.json`, `render.php`, `edit.jsx`), registered by `app/blocks.php`; a block of the same name in the theme replaces the kit's |
 | `resources/views/` | `partials/`, `components/`, `woocommerce/` as the `pkde-kit` namespace |
-| `resources/js/` | `kit.js` (front end), `kit-editor.js` (block editor: canvas guard and parity classes, Gap label, Animation panel, every block's edit component), carousel, lightbox, shared editor helpers |
+| `resources/js/` | `kit.js` (front end), `kit-editor.js` (block editor: canvas guard and parity classes, Gap label, Animation panel, every block's edit component), carousel, lightbox, `dialog.js` (the shared dialog of the lightbox and the pop-up), shared editor helpers |
 | `resources/css/` | `kit.css` (the shared front-end styles, imported by the theme's `app.css`), `admin.css` |
 | `bin/generate-theme-tokens.mjs` | the brand-token generator (writes into the **theme**: the current directory, or `PKDE_THEME_DIR`) |
 | `docs/` | the theme documentation (not installed on sites) |
