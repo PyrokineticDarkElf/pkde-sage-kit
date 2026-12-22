@@ -14,7 +14,7 @@
   @if ($heading !== '')
     <h3 class="pkde-feature__title">
       @if ($linkUrl !== '' && $linkText === '')
-        <a href="{{ esc_url($linkUrl) }}">{!! wp_kses_post($heading) !!}</a>
+        <a href="{{ esc_url_raw($linkUrl) }}">{!! wp_kses_post($heading) !!}</a>
       @else
         {!! wp_kses_post($heading) !!}
       @endif
@@ -24,6 +24,6 @@
     <p class="pkde-feature__text">{!! wp_kses_post($text) !!}</p>
   @endif
   @if ($linkUrl !== '' && $linkText !== '')
-    <a class="pkde-feature__link" href="{{ esc_url($linkUrl) }}">{{ $linkText }}</a>
+    <a class="pkde-feature__link" href="{{ esc_url_raw($linkUrl) }}">{{ $linkText }}</a>
   @endif
 </div>

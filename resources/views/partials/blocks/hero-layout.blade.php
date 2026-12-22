@@ -22,10 +22,10 @@
       @if (($buttonText && $buttonUrl) || ($secondaryText && $secondaryUrl))
         <div class="pkde-actions">
           @if ($buttonText && $buttonUrl)
-            <a href="{{ esc_url($buttonUrl) }}" class="{{ \App\button_classes($buttonStyle ?? 'primary') }}">{{ $buttonText }}</a>
+            <a href="{{ esc_url_raw($buttonUrl) }}" class="{{ \App\button_classes($buttonStyle ?? 'primary') }}">{{ $buttonText }}</a>
           @endif
           @if ($secondaryText && $secondaryUrl)
-            <a href="{{ esc_url($secondaryUrl) }}" class="{{ \App\button_classes($secondaryButtonStyle ?? 'secondary') }}">{{ $secondaryText }}</a>
+            <a href="{{ esc_url_raw($secondaryUrl) }}" class="{{ \App\button_classes($secondaryButtonStyle ?? 'secondary') }}">{{ $secondaryText }}</a>
           @endif
         </div>
       @endif
