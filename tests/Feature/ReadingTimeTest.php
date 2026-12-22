@@ -6,9 +6,7 @@ defined('MINUTE_IN_SECONDS') || define('MINUTE_IN_SECONDS', 60);
 if (! class_exists('WP_Post')) {
     class WP_Post
     {
-        public function __construct(public int $ID, public string $post_content)
-        {
-        }
+        public function __construct(public int $ID, public string $post_content) {}
     }
 }
 if (! function_exists('wp_strip_all_tags')) {
