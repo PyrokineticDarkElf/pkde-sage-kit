@@ -155,3 +155,12 @@ it('prints both names as text when there is no product page to open', function (
     expect($dom->query('//a'))->toHaveCount(0)
         ->and(trim($dom->query('//figcaption')->item(0)->textContent))->toBe('Ann, Wall clock');
 })->with(['a review' => [['url' => '']], 'another source' => [[]]]);
+
+it('gives a review a scroll cue that a screen reader skips, straight after its text, and a typed-in quote none', function () {
+    $quote = ['quote' => 'Good', 'name' => 'Ann', 'role' => '', 'rating' => 5];
+    $cue = quote_dom($quote + ['url' => ''])->query('//blockquote/following-sibling::*[1][@aria-hidden="true"]');
+
+    expect($cue)->toHaveCount(1)
+        ->and(trim($cue->item(0)->textContent))->toBe('Scroll for more')
+        ->and(quote_dom($quote)->query('//blockquote/following-sibling::*[@aria-hidden="true"]'))->toHaveCount(0);
+});
