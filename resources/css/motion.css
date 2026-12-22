@@ -191,6 +191,8 @@
 /* a row that is dragged shows the closed hand while the pointer is down */
 [data-carousel-ready] [data-carousel-viewport]:active,
 [data-carousel-ready] [data-carousel-viewport]:active * { cursor: grabbing; }
+/* a sideways drag moves the row, a vertical swipe still scrolls the page (the rail layouts set this on their own boxes) */
+[data-carousel-ready] [data-carousel-viewport] { touch-action: pan-y pinch-zoom; }
 
 /* the chevron of the FAQ bars turns on the tokens, and not at all for a visitor who asked for less motion */
 .pkde-accordion--bars details > summary::after { transition: transform var(--pkde-motion-base) var(--pkde-ease-out); }
