@@ -46,8 +46,10 @@ class ShopFilterCounts
             return self::$result;
         }
 
-        $key = self::cacheKey();
-        $cached = get_transient($key);
+        // A search text or a price is as free as the visitor likes: caching it would write one transient per distinct URL.
+        $cacheable = ! self::hasFreeFormInput();
+        $key = $cacheable ? self::cacheKey() : '';
+        $cached = $cacheable ? get_transient($key) : false;
         if (is_array($cached)) {
             self::$queries = ['cache' => 1];
 
@@ -57,7 +59,7 @@ class ShopFilterCounts
         self::$queries = [];
         $counts = self::compute();
         $ttl = ShopFilters::config()['counts_cache_ttl'];
-        if ($ttl > 0) {
+        if ($cacheable && $ttl > 0) {
             set_transient($key, $counts, $ttl);
         }
 
@@ -93,6 +95,17 @@ class ShopFilterCounts
         self::$result = null;
     }
 
+    /** Does this request carry a search text or a price bound? */
+    private static function hasFreeFormInput(): bool
+    {
+        global $wp_query;
+
+        $search = is_object($wp_query) ? (((array) $wp_query->query)['s'] ?? '') : '';
+        $price = ShopFilters::request()['filterArgs'];
+
+        return (is_scalar($search) && (string) $search !== '') || (is_scalar($_GET['s'] ?? null) && (string) $_GET['s'] !== '') || isset($price['min_price']) || isset($price['max_price']);
+    }
+
     private static function cacheKey(): string
     {
         global $wp_query;
@@ -102,15 +115,9 @@ class ShopFilterCounts
         ksort($query);
 
         $state = ShopFilters::request();
-        $price = [];
-        foreach (['min_price', 'max_price'] as $key) {
-            if (isset($state['filterArgs'][$key])) {
-                $price[$key] = $state['filterArgs'][$key];
-            }
-        }
         $groups = array_map(fn($g) => $g['source'] . ($g['hierarchical'] ? '+h' : ''), ShopFilters::groups());
 
-        return 'pkde_sfc_' . md5(wp_json_encode([self::version(), self::codeVersion(), $query, $state['selection'], $state['stock'], $price, $_GET['sage_view'] ?? '', $_GET['featured'] ?? '', $groups, get_option('woocommerce_hide_out_of_stock_items')]));
+        return 'pkde_sfc_' . md5(wp_json_encode([self::version(), self::codeVersion(), $query, $state['selection'], $state['stock'], $_GET['sage_view'] ?? '', $_GET['featured'] ?? '', $groups, get_option('woocommerce_hide_out_of_stock_items')]));
     }
 
     /** @return array<string, array<int, int>> */
