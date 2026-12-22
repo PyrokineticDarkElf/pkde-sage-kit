@@ -43,7 +43,7 @@
         @if ($description)
           <p @class([
             'mt-2',
-            'text-[color:var(--pkde-theme-content)] opacity-75' => $themed,
+            'text-[color:var(--section-muted,var(--pkde-theme-content))]' => $themed,
             'text-[color:var(--section-muted,var(--color-neutral-600))]' => ! $themed,
           ])>{{ $description }}</p>
         @endif
@@ -72,7 +72,7 @@
         @if ($description)
           <p @class([
             'mt-2',
-            'text-[color:var(--pkde-theme-content)] opacity-75' => $themed,
+            'text-[color:var(--section-muted,var(--pkde-theme-content))]' => $themed,
             'text-[color:var(--section-muted,var(--color-neutral-600))]' => ! $themed,
           ])>{{ $description }}</p>
         @endif

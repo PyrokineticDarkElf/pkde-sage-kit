@@ -650,3 +650,17 @@ test('buttons: the hover label is measured on the hover fill, so an inverted but
   const result = builder.check(theme, broken, 'light');
   assert.ok(result.fails.some((line) => /on hover .* measures 1\.00:1 on the button's hover fill/.test(line)), result.fails.join('\n'));
 });
+
+// A card's price is drawn in the card's heading colour at full strength, and a price is small text, so the heading colour has to reach the text threshold (4.5:1) on the card, not only the
+// large-text one the checker asks of a heading (3:1). A weak brand colour is where the two part.
+test('on every Brand theme the card heading colour reads as small text on the card, in both modes', () => {
+  const builder = createBuilder([{ name: 'brand', hex: '#64748b', role: 'brand' }, { name: 'gold', hex: '#eccd7c' }, ...sagePalette.slice(0, 3), ...neutrals]);
+  const low = [];
+  for (const theme of builder.themes()) {
+    for (const [scope, matrix] of [['light', theme.matrix], ['dark', theme.dark]]) {
+      const r = builder.ratio(matrix.cardHeading, matrix.cardBg);
+      if (r !== null && r + 1e-9 < 4.5) low.push(`${theme.id} (${scope}): ${r.toFixed(2)}:1`);
+    }
+  }
+  assert.deepEqual(low, []);
+});

@@ -54,7 +54,7 @@
   @if ($description)
     <p @class([
       'mt-2 max-w-2xl',
-      'text-[color:var(--pkde-theme-content)] opacity-75' => $themed ?? false,
+      'text-[color:var(--section-muted,var(--pkde-theme-content))]' => $themed ?? false,
       'text-[color:var(--section-muted,var(--color-neutral-600))]' => ! ($themed ?? false),
     ])>{{ $description }}</p>
   @endif

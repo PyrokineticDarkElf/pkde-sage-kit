@@ -72,7 +72,7 @@
       @include('pkde-kit::partials.card-rating', ['position' => $ratingPosition])
     @endif
 
-    <div class="text-sm text-[color:var(--pkde-card-content)] opacity-75">
+    <div class="text-sm text-[color:var(--pkde-card-content)]">
       {!! $product->get_price_html() !!}
     </div>
     @if ($cardLook === 'detailed')
