@@ -1,9 +1,8 @@
 /**
  * Shared click-to-enlarge lightbox for the Image Gallery and Image Carousel
- * blocks (gallery/render.php, carousel/render.php) — hand-rolled, not a
- * library, since a modal overlay + prev/next/close is simple enough not to
- * need one (unlike the carousel's own drag/loop/snap math — see
- * carousel.js's own comment for why that one uses Embla instead).
+ * blocks (gallery/render.php, carousel/render.php). Opening, closing, focus
+ * and scroll lock are dialog.js's; this file only builds the `<dialog>` and
+ * steps through the images.
  *
  * Markup contract: any `[data-lightbox-trigger]` button, with
  * `data-lightbox-src` (full-size image URL), `data-lightbox-alt`, and
@@ -12,11 +11,14 @@
  * see each render.php's own wp_unique_id() call). One overlay is built once
  * and reused for every group on the page.
  */
+import { createDialog } from './dialog.js';
+
 const triggers = Array.from(document.querySelectorAll('[data-lightbox-trigger]'));
 
 if (triggers.length) {
-  const overlay = document.createElement('div');
-  overlay.className = 'fixed inset-0 z-[100] hidden items-center justify-center bg-neutral-950/90 p-4 sm:p-8';
+  const overlay = document.createElement('dialog');
+  overlay.className = 'fixed inset-0 z-[100] m-0 hidden h-full max-h-none w-full max-w-none items-center justify-center border-0 bg-neutral-950/90 p-4 backdrop:bg-transparent sm:p-8';
+  overlay.setAttribute('aria-label', 'Enlarged image');
   // Plain hardcoded English, not a client-side __() call — this is frontend
   // JS, where (unlike each render.php's own server-side __()) there's no
   // translation catalogue loaded to call at all.
@@ -39,7 +41,7 @@ if (triggers.length) {
   const nextButton = overlay.querySelector('[data-lightbox-next]');
   let activeGroup = [];
   let activeIndex = 0;
-  let lastFocused = null;
+  const lightbox = createDialog(overlay, { initialFocus: () => overlay.querySelector('[data-lightbox-close]') });
 
   const show = (index) => {
     activeIndex = (index + activeGroup.length) % activeGroup.length;
@@ -51,38 +53,18 @@ if (triggers.length) {
   const open = (trigger) => {
     const group = trigger.dataset.lightboxGroup;
     activeGroup = triggers.filter((candidate) => candidate.dataset.lightboxGroup === group);
-    lastFocused = trigger;
     show(activeGroup.indexOf(trigger));
-    overlay.classList.remove('hidden');
-    overlay.classList.add('flex');
     const hasMultiple = activeGroup.length > 1;
     prevButton.hidden = !hasMultiple;
     nextButton.hidden = !hasMultiple;
-    document.body.style.overflow = 'hidden';
-    overlay.querySelector('[data-lightbox-close]').focus();
-  };
-
-  const close = () => {
-    overlay.classList.add('hidden');
-    overlay.classList.remove('flex');
-    document.body.style.overflow = '';
-    lastFocused?.focus();
+    lightbox.open(trigger);
   };
 
   triggers.forEach((trigger) => trigger.addEventListener('click', () => open(trigger)));
-  overlay.querySelector('[data-lightbox-close]').addEventListener('click', close);
   prevButton.addEventListener('click', () => show(activeIndex - 1));
   nextButton.addEventListener('click', () => show(activeIndex + 1));
-  overlay.addEventListener('click', (event) => {
-    if (event.target === overlay) {
-      close();
-    }
-  });
   document.addEventListener('keydown', (event) => {
-    if (overlay.classList.contains('hidden')) {
-      return;
-    }
-    if (event.key === 'Escape') close();
+    if (!lightbox.isOpen()) return;
     if (event.key === 'ArrowLeft') show(activeIndex - 1);
     if (event.key === 'ArrowRight') show(activeIndex + 1);
   });

@@ -1,4 +1,4 @@
-# Slider and carousel autoplay, and the generic modal
+# Slider and carousel autoplay, and dialogs (pop-up and lightbox)
 
 ## Autoplay on the Hero Slider and Image Carousel blocks
 
@@ -11,27 +11,37 @@ Both blocks have an **Autoplay** panel: "Auto-advance slides" (off by default, s
 
 Markup contract (set by each block's `render.php`): `data-carousel-autoplay="true|false"` and `data-carousel-autoplay-delay="<ms>"` on the `[data-carousel]` root.
 
-## Generic modal
+## Dialogs: the pop-up and the image lightbox
 
-`resources/js/app.js` provides a small modal for any markup:
+`resources/js/dialog.js` (imported by `kit.js`) opens and closes both. For a new pop-up, write a native `<dialog>`:
 
 ```html
 <button type="button" data-modal-trigger="notify">Notify me</button>
-<div id="notify" role="dialog" aria-modal="true" aria-label="Notify me"
-     class="hidden fixed inset-0 z-50 items-center justify-center bg-black/50">
+<dialog id="notify" aria-labelledby="notify-title" class="m-auto w-full max-w-lg p-0 backdrop:bg-black/50">
   <div class="bg-white p-6">
+    <h2 id="notify-title">Notify me</h2>
     <input type="email" aria-label="Email">
     <button type="button" data-modal-close>Close</button>
   </div>
-</div>
+</dialog>
 ```
 
-* A `[data-modal-trigger="id"]` opens `#id`. A `[data-modal-close]` inside it, a click on the backdrop (the `#id` element itself) or **Escape** closes it.
-* Opening moves focus to the first field, link or button inside the dialog and stops the page behind from scrolling; closing returns focus to the trigger.
-* The script toggles `hidden` and `flex` together, so the container needs `fixed inset-0 items-center justify-center` and `hidden` initially. The dialog role, `aria-modal` and an accessible name are the site's markup to provide.
-* It does not trap Tab inside the dialog; a modal with many controls should use the native `<dialog>` element instead.
+* A `[data-modal-trigger="id"]` opens `#id`; several triggers may open the same one. A `[data-modal-close]` inside it, a click on the backdrop or **Escape** closes it.
+* It opens with `showModal()`, so the browser makes the page behind inert and keeps focus inside. Opening moves focus to the first field, link or button and stops the page behind from scrolling; closing returns focus to the trigger that opened it.
+* Give it a name (`aria-labelledby` or `aria-label`) and a visible `[data-modal-close]` button with a text or `aria-label`. Without a name it takes the first trigger's text.
+* Put the padding on an inner element, not on the `<dialog>`: a click on the dialog's own padding counts as a click on the backdrop. Do not put `flex` or `grid` on the `<dialog>` either, or it shows while closed.
+* There is no opening animation. One a site adds belongs inside `@media (prefers-reduced-motion: no-preference)`.
+* Anything a script appends to `<body>` while a `<dialog>` is open is inert and behind it: the full-screen country list of the phone picker on a phone, a captcha challenge, a cookie banner. Test a pop-up with a form on a phone, and keep the older markup below if it needs one of these.
 
-Checked in a real browser (Chrome via puppeteer, reduced motion emulated): autoplay advances after the delay, the Pause button stops and restarts it, reduced motion leaves the slider still and removes the button, the modal opens with focus on its first field and closes with Escape, the close button and a backdrop click with focus returning to the trigger.
+### Older pop-up markup still works
+
+A `<div id="notify" role="dialog" aria-modal="true" aria-label="Notify me" class="hidden fixed inset-0 z-50 items-center justify-center bg-black/50">` with the same `data-modal-*` attributes needs no edit. The script still swaps `hidden` for `flex`, and now also keeps Tab inside it and adds `role="dialog"`, `aria-modal` and a name where they are missing. The page behind is not inert, only a `<dialog>` gives that. A `<dialog>` in a browser without `showModal()` is shown the same way.
+
+### Lightbox
+
+The Image Gallery and Image Carousel blocks print `[data-lightbox-trigger]` buttons (`data-lightbox-src`, `-alt`, `-group`), unchanged. `resources/js/lightbox.js` builds one `<dialog aria-label="Enlarged image">` for the page, with Close, Previous and Next buttons; the left and right arrow keys step through the images of the same block.
+
+Checked in a real browser (Chrome via puppeteer, reduced motion emulated): autoplay advances after the delay, the Pause button stops and restarts it, reduced motion leaves the slider still and removes the button.
 
 ## Hero Slide heading level (one real `<h1>` per slider home page)
 
