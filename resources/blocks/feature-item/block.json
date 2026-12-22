@@ -15,6 +15,9 @@
     "service"
   ],
   "textdomain": "sage",
+  "usesContext": [
+    "sage/featureGridHeading"
+  ],
   "attributes": {
     "icon": {
       "type": "string",
