@@ -101,3 +101,24 @@ test('--dry-run prints the contrast warnings to stderr like a real run', () => {
   assert.match(r.stderr, /Warning, colour contrast:/);
   assert.match(r.stdout, /--color-brand-600:/);
 });
+
+const headerOptions = (result) => result.read('resources/generated/header-options.php').match(/^return (.*);$/m)[1];
+
+test('the header options carry the header background as a hex for the browser bar, and stay empty without a header setting', () => {
+  const themed = (background) => headerOptions(run({ palette: { header: { theme: 'slate' } }, colorOverrides: { slate: { styles: { background, content: 'white', highlight: 'white' } } } }));
+
+  assert.equal(themed('slate-exact'), "['theme' => 'slate', 'light' => '#4d656b']");
+  assert.match(themed('slate-800'), /^\['theme' => 'slate', 'light' => '#[0-9a-f]{6}'\]$/);
+  assert.notEqual(themed('slate-800'), themed('slate-exact'));
+  assert.equal(themed('transparent'), "['theme' => 'slate']");
+  assert.equal(headerOptions(run()), '[]');
+});
+
+test('a dark palette gives the header no dark colour, because the class the header wears has no dark-mode rule', () => {
+  const result = run({ palette: { header: { theme: 'slate' }, dark: true } });
+  const css = result.read('resources/css/generated/section-themes.css');
+
+  assert.match(css, /^\.dark \.is-style-brand-slate/m, 'the dark blocks are on');
+  assert.doesNotMatch(css, /\.dark [^{]*\.theme-slate/);
+  assert.match(headerOptions(result), /^\['theme' => 'slate', 'light' => '#[0-9a-f]{6}'\]$/);
+});

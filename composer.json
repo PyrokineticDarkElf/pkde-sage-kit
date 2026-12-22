@@ -29,6 +29,7 @@
       "app/legal.php",
       "app/site-details.php",
       "app/shape.php",
+      "app/theme-color.php",
       "app/buttons.php",
       "app/card-defaults.php",
       "app/form-preview.php",
