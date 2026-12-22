@@ -374,6 +374,7 @@
 }
 .pkde-quotes__dots {
   display: flex;
+  flex-wrap: wrap; /* a long row of dots goes onto a second line instead of past the screen edge */
   justify-content: center;
   margin-top: 1rem;
 }
@@ -606,6 +607,7 @@
 }
 .pkde-features__dots {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
 }
 .pkde-features__dots button,
