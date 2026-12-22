@@ -1,6 +1,5 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pathToFileURL } from 'node:url';
 
 // Under node the picker's dynamic import cannot load (no bundler, a CSS import), the same as a failed download in a browser.
 test('a picker that fails to load warns once and does not raise an unhandled rejection', async () => {
@@ -15,7 +14,7 @@ test('a picker that fails to load warns once and does not raise an unhandled rej
   globalThis.document = { querySelectorAll: () => [{ dataset: {}, name: 'tel', form: {} }], addEventListener() {} };
 
   try {
-    await import(pathToFileURL(new URL('../../resources/js/phone.js', import.meta.url).pathname).href);
+    await import(new URL('../../resources/js/phone.js', import.meta.url).href); // not .pathname: it keeps %20 for a space in the checkout's path
     await new Promise((resolve) => setTimeout(resolve, 200));
   } finally {
     console.warn = originalWarn;
