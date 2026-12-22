@@ -33,6 +33,7 @@ Override one view: copy it to `resources/views/vendor/pkde-kit/<same path>` in t
 
 * **Containers.** `add_filter('pkde_kit/container_class', fn ($class, $context) => $context === 'sage/hero' ? 'site-container' : $class, 10, 2);` Contexts: `sage/hero`, `sage/hero-slide`, `sage/loop-section`, `page-header`, `post-grid`, `content-single`, `shop-archive`, `shop-archive-body`. The default classes and the HTML are unchanged when no filter acts. Tailwind generates only classes it can read in a source file, so a replacement class must appear in the site's own files. `pkde_kit/section_class` does the same for the themed loop sections' wrapper classes.
 * **Wording and punctuation.** Every user-facing string goes through gettext with the text domain `sage` (block titles and descriptions too: each `block.json` has `textdomain`). Change one with a `gettext` filter (`add_filter('gettext', ...)`, and `i18n.gettext` in the block editor) or a translation file; the default wording does not change.
+* **Browser bar colour.** The kit prints `<meta name="theme-color">` from the header's background; the filters, dark mode and the off switch are in [docs/theme-color.md](docs/theme-color.md).
 
 ## Develop and release
 

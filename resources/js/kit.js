@@ -5,6 +5,7 @@ import './lightbox.js';
 import './motion.js';
 import './phone.js';
 import './quote-scroll.js';
+import './theme-color.js';
 
 const toc = document.querySelector('[data-toc]');
 
