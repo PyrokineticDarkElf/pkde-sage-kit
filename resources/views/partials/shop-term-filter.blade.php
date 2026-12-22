@@ -71,9 +71,9 @@
         @php($count = $counts[$term->term_id] ?? 0)
         <li @if (($depth[$term->term_id] ?? 0) > 0) style="padding-inline-start: {{ ($depth[$term->term_id] ?? 0) * 1.25 }}rem" @endif>
           <label class="group flex cursor-pointer items-center gap-2.5 transition hover:text-neutral-950 {{ $count === 0 && ! $isCurrent ? 'text-neutral-600' : 'text-neutral-700' }}">
-            <input type="checkbox" name="{{ $queryKey }}[]" value="{{ $term->slug }}" @checked($isCurrent) class="h-4 w-4 shrink-0 rounded-sm border-neutral-300 text-neutral-950 focus:ring-neutral-950">
+            <input type="checkbox" name="{{ $queryKey }}[]" value="{{ $term->slug }}" @checked($isCurrent) class="h-4 w-4 shrink-0 rounded-sm border-neutral-300">
             <span>{{ $term->name }}</span>
-            <span class="text-xs text-neutral-600">{{ $count }}</span>
+            <span class="text-xs text-neutral-600" data-filter-count="{{ $count }}">{{ $count }}</span>
           </label>
         </li>
       @endforeach

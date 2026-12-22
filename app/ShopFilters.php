@@ -313,7 +313,8 @@ class ShopFilters
         foreach (self::taxonomies() as $taxonomy => $heading) {
             foreach (self::activeTerms($taxonomy) as $slug) {
                 $term = get_term_by('slug', $slug, $taxonomy);
-                $chips[] = ['label' => $heading . ': ' . ($term ? $term->name : $slug), 'url' => $urlWithout(self::queryKey($taxonomy), $slug)];
+                // The label is printed unescaped (the price chip holds markup), so the parts that come from data are escaped here.
+                $chips[] = ['label' => $heading . ': ' . esc_html($term ? $term->name : $slug), 'url' => $urlWithout(self::queryKey($taxonomy), $slug)];
             }
         }
 
