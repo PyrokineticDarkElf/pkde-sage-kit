@@ -2,6 +2,11 @@
  * Site details (components, blocks, shortcodes): they take their colours from the section they sit in (--pkde-ink, --pkde-body, --pkde-link of the Brand section theme,
  * with plain-page fallbacks), so the same block is right in "Brand Sage (light)" and in "Brand Slate". A site changes the spacing with --pkde-site-gap.
  */
+/* an email address has no space to break at: it wraps inside its grid cell instead of widening the page */
+.pkde-site-contact__list > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .pkde-site-contact__list {
   display: grid;
   gap: var(--pkde-site-gap, 0.5rem);

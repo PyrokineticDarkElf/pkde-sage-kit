@@ -25,6 +25,14 @@
   text-align: left;
   vertical-align: top;
 }
+/* a wide table scrolls sideways on a phone instead of widening the page; the table is the scroll box, as the document has no wrapper to put it on */
+@media screen and (max-width: 40rem) {
+  .pkde-legal__text :where(table) {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}
 /* the copy-link control the contents anchors add is for screens */
 @media print {
   /* the page chrome, the contents list and every control: the document alone */
